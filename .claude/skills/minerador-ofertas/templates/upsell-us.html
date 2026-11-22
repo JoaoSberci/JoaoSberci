@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wait — your order is not complete</title>
+<!--
+  ONE-CLICK UPSELL / DOWNSELL PAGE (US) — Minerador de Ofertas
+  Shown right after the main purchase. Keep it short: 1 promise, 3 bullets, price, YES / NO.
+  YES link = your platform's one-click upsell URL. NO link = downsell page or thank-you page.
+-->
+<style>
+  :root { --brand: {{BRAND_COLOR}}; --yes: #16a34a; --ink: #111827; --muted: #4b5563; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", Arial, sans-serif; color: var(--ink); line-height: 1.6; font-size: 18px; background: #fff; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 60px; }
+  .progress { background: #f1f5f9; padding: 12px 16px; text-align: center; font-size: 14px; font-weight: 700; }
+  .progress b { color: var(--brand); }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.12; margin: 28px 0 12px; }
+  .sub { color: var(--muted); font-size: 19px; }
+  img { width: 100%; border-radius: 12px; margin: 18px 0; }
+  ul { list-style: none; padding: 0; } li { padding: 8px 0 8px 32px; position: relative; }
+  li::before { content: "✓"; position: absolute; left: 0; color: var(--yes); font-weight: 900; }
+  .price { text-align: center; margin: 22px 0 6px; }
+  .price s { color: var(--muted); } .price strong { font-size: 44px; color: var(--yes); display: block; }
+  .yes { display: block; text-align: center; background: var(--yes); color: #fff; text-decoration: none; font-weight: 900; font-size: 20px; padding: 18px; border-radius: 12px; margin: 16px 0 10px; }
+  .no { display: block; text-align: center; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="progress">Step <b>2</b> of 3 — Your order is almost complete. Don't close this page.</div>
+<div class="wrap">
+  <h1>{{UPSELL_HEADLINE}}</h1>
+  <p class="sub">{{UPSELL_SUBHEADLINE}}</p>
+  <img src="{{UPSELL_MOCKUP}}" alt="{{UPSELL_NAME}}">
+  <p>{{UPSELL_WHY_NOW}}</p>
+  <ul>
+    <li>{{UPSELL_BULLET_1}}</li>
+    <li>{{UPSELL_BULLET_2}}</li>
+    <li>{{UPSELL_BULLET_3}}</li>
+  </ul>
+  <div class="price"><s>Regular price ${{UPSELL_ANCHOR}}</s><strong>${{UPSELL_PRICE}}</strong>one-time · added to your order with one click</div>
+  <a class="yes" href="{{ONE_CLICK_YES_URL}}">YES! Add {{UPSELL_NAME}} to my order</a>
+  <a class="no" href="{{NO_THANKS_URL}}">No thanks, I'll pass on this one-time offer</a>
+  <p class="no">Covered by the same {{GUARANTEE_DAYS}}-day money-back guarantee.</p>
+</div>
+</body>
+</html>

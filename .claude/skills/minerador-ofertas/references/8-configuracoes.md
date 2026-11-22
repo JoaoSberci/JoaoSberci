@@ -18,6 +18,8 @@ Exiba as configurações atuais agrupadas e numeradas:
               [o] Order bump: sim         [p] Upsell: sim
  FINANCEIRO   [q] Taxa plataforma: 8,99% + R$ 2,49   [r] Imposto: 6%
               [s] Reembolso: 5%           [t] Margem alvo: 30%
+ MERCADO      [z] Mercado de destino: BR | US   (US = inglês, US$, regras FTC)
+              [aa] Financeiro EUA: Digistore24 7,9% + $1 · garantia 60 dias · preço $17–37
  MARCA        [u] Nome / cores / fonte
  PROJETOS     [v] Projeto ativo: <slug>   [w] Listar/trocar/arquivar projetos
 

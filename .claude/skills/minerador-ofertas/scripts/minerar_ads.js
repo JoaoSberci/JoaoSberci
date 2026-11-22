@@ -52,12 +52,28 @@ const CHECKOUTS = {
   'appmax': ['appmax.com.br'],
   'doppus': ['doppus.com'],
   'herospark': ['herospark.com'],
+  // EUA / internacional
+  'clickbank': ['clickbank.net', 'hop.clickbank.net', 'pay.clickbank.net', 'clkbank.com'],
+  'digistore24': ['digistore24.com', 'checkout-ds24.com'],
+  'buygoods': ['buygoods.com'],
+  'stripe': ['buy.stripe.com', 'checkout.stripe.com'],
+  'samcart': ['samcart.com'],
+  'thrivecart': ['thrivecart.com'],
+  'gumroad': ['gumroad.com'],
+  'stan': ['stan.store'],
+  'payhip': ['payhip.com'],
+  'kajabi': ['kajabi.com', 'mykajabi.com'],
+  'teachable': ['teachable.com'],
+  'podia': ['podia.com'],
+  'lemonsqueezy': ['lemonsqueezy.com'],
+  'etsy': ['etsy.com'],
 };
 
 const HOSPEDAGEM_LP = [
   'vercel.app', 'netlify.app', 'webflow.io', 'wixsite.com', 'carrd.co', 'lovable.app',
   'hotmart.host', 'kiwify.app', 'greatpages.com.br', 'leadlovers.com', 'klickpages.com.br',
   'builderall.com', 'elementor.cloud', 'atomicat.com.br', 'framer.website',
+  'clickfunnels.com', 'myclickfunnels.com', 'systeme.io', 'leadconnectorhq.com', 'kartra.com', 'beacons.ai',
 ];
 
 const PALAVRAS_INFOPRODUTO = [
@@ -66,6 +82,11 @@ const PALAVRAS_INFOPRODUTO = [
   'garantia de 7 dias', 'garantia incondicional', 'área de membros', 'area de membros',
   'passo a passo', 'treinamento', 'protocolo', 'cardápio', 'cardapio', 'kit', 'moldes',
   'videoaula', 'certificado', 'comunidade', 'bônus', 'bonus', 'aprenda', 'workshop',
+  // inglês (EUA)
+  'course', 'guide', 'instant access', 'instant download', 'printable', 'template', 'planner',
+  'workbook', 'program', 'masterclass', 'money-back guarantee', 'money back guarantee',
+  'lifetime access', 'step-by-step', 'step by step', 'method', 'challenge', 'blueprint',
+  'cheat sheet', 'digital download', 'recipes', 'meal plan', 'free training', 'webinar',
 ];
 
 // ---------------------------------------------------------------- utilitários
@@ -134,7 +155,7 @@ function detectarCheckout(dom) {
 
 function extrairPrecos(texto) {
   if (!texto) return [];
-  const m = texto.match(/R\$\s?\d{1,5}(?:[.,]\d{2})?/g) || [];
+  const m = texto.match(/(?:R\$|US\$|\$)\s?\d{1,5}(?:[.,]\d{2})?/g) || [];
   return [...new Set(m.map(s => s.replace(/\s/g, ' ')))];
 }
 
@@ -558,7 +579,7 @@ function dedupe(lista) {
   return [...m.values()];
 }
 
-module.exports = { temperaturaDe, chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
+module.exports = { minerarUrl, slug, temperaturaDe, chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
 
 if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });

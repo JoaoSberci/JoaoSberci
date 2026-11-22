@@ -1,7 +1,7 @@
 ---
 name: minerador-ofertas
-description: Minerador de ofertas escaladas de infoproduto (low ticket, médio e high ticket) no mercado brasileiro. Use quando o usuário quiser minerar/espionar ofertas na Biblioteca de Anúncios da Meta, achar produtos digitais que estão escalando, analisar uma oferta concorrente, definir um produto para vender, criar o entregável (ebook, curso, guia), modelar funil de vendas, gerar criativos ou estruturar campanhas de Meta Ads. Gatilhos - "minerar ofertas", "oferta escalada", "infoproduto", "low ticket", "biblioteca de anúncios", "modelar oferta", "/minerador-ofertas".
-argument-hint: "[número da opção 1-8] [termos ou link]"
+description: Minerador de ofertas escaladas de infoproduto (low ticket, médio e high ticket) no mercado brasileiro. Use quando o usuário quiser minerar/espionar ofertas na Biblioteca de Anúncios da Meta, achar produtos digitais que estão escalando, entrar/espionar uma oferta concorrente e criar uma versão melhor para os EUA (funil e página de vendas em inglês), definir um produto para vender, criar o entregável (ebook, curso, guia), modelar funil de vendas, gerar criativos ou estruturar campanhas de Meta Ads. Gatilhos - "minerar ofertas", "oferta escalada", "infoproduto", "low ticket", "biblioteca de anúncios", "modelar oferta", "espionar oferta", "oferta para os EUA", "mercado americano", "/minerador-ofertas".
+argument-hint: "[número da opção 1-9] [termos, rank ou link]"
 ---
 
 # Minerador de Ofertas — Infoproduto
@@ -28,6 +28,7 @@ Ao ser invocada sem argumento (ou quando o usuário pedir "menu"), mostre exatam
  [6] Gerar criativos
  [7] Meta Ads
  [8] Configurações
+ [9] Espionar oferta & criar melhor (EUA)
 
  Projeto ativo: <nome ou "nenhum">
  Digite o número:
@@ -53,11 +54,14 @@ Cada opção tem um playbook detalhado. **Leia o arquivo correspondente antes de
 | 6 | `references/6-gerar-criativos.md` | produto + funil | `projetos/<slug>/04-criativos.md` |
 | 7 | `references/7-meta-ads.md` | tudo acima | `projetos/<slug>/05-meta-ads.md` |
 | 8 | `references/8-configuracoes.md` | — | `minerador/config.json` |
+| 9 | `references/9-espionar-e-superar.md` | rank da mineração ou link | `projetos/<slug>/referencia/dossie.md`, `01-analise.md` (scorecard), `02-produto.md`, `03-funil.md`, `pagina/*.html` (inglês) |
 
 Material de apoio (consulte quando o playbook mandar):
 - `references/nichos-e-termos.md` — nichos, subnichos e termos de busca que funcionam no BR.
 - `references/sinais-de-escala.md` — como ler a Biblioteca de Anúncios e pontuar uma oferta.
 - `references/compliance.md` — limites éticos/legais (modelar ≠ copiar; políticas da Meta).
+- `references/mercado-eua.md` — preços, checkouts, nichos, copy, compliance (FTC) e Meta Ads
+  para vender nos EUA. Use sempre que `mercado_destino` for `US`.
 
 ## Onde ficam as coisas
 
@@ -72,6 +76,7 @@ Material de apoio (consulte quando o playbook mandar):
   ├── mineracoes/<data>-<termo>/  # resultados brutos e relatórios (opção 2)
   └── projetos/<slug>/            # um projeto por oferta modelada (opções 3–7)
       ├── 00-oferta-referencia.md
+      ├── referencia/             # dossiê da opção 9: prints, criativos, funil mapeado
       ├── 01-analise.md
       ├── 02-produto.md
       ├── entregavel/
@@ -80,7 +85,7 @@ Material de apoio (consulte quando o playbook mandar):
       ├── 04-criativos.md
       └── 05-meta-ads.md
   ```
-- **Projeto ativo**: gravado em `minerador/config.json` → `projeto_ativo`. As opções 3–7
+- **Projeto ativo**: gravado em `minerador/config.json` → `projeto_ativo`. As opções 3–7 e 9
   trabalham sobre ele. Se não houver, peça para escolher/criar um.
 
 ## Regras gerais
@@ -95,5 +100,8 @@ Material de apoio (consulte quando o playbook mandar):
    seguinte ler. Sempre leia os arquivos anteriores do projeto antes de gerar o próximo.
 4. **Respeite o config.** Ticket alvo, nichos, plataforma de checkout, orçamento diário e
    limites de mineração vêm do `minerador/config.json`.
-5. **Seja crítico.** Se a oferta parecer saturada, arriscada (promessa de saúde/renda
+5. **Mercado de destino.** Se `config.json → mercado_destino` for `US` (ou o projeto veio da
+   opção [9]), tudo que o cliente final vê sai em inglês americano, com preços em US$ e as
+   regras de `mercado-eua.md`. Com o usuário, continue falando português.
+6. **Seja crítico.** Se a oferta parecer saturada, arriscada (promessa de saúde/renda
    irreal) ou fraca, diga isso e proponha alternativa.

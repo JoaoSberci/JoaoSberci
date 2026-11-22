@@ -1,5 +1,6 @@
 {
   "versao": 1,
+  "mercado_destino": "BR",
   "perfil": {
     "nivel": "iniciante",
     "orcamento_diario_trafego": 50,
@@ -10,7 +11,13 @@
   },
   "mineracao": {
     "pais": "BR",
-    "nichos_foco": ["emagrecimento", "relacionamento", "renda extra", "receitas", "maternidade"],
+    "nichos_foco": [
+      "emagrecimento",
+      "relacionamento",
+      "renda extra",
+      "receitas",
+      "maternidade"
+    ],
     "nichos_evitar": [],
     "termos_extras": [],
     "scrolls_por_busca": 20,
@@ -22,8 +29,15 @@
   },
   "oferta": {
     "tipo_ticket": "low",
-    "faixa_preco": [19.9, 47],
-    "formato_preferido": ["ebook", "guia pdf", "mini curso"],
+    "faixa_preco": [
+      19.9,
+      47
+    ],
+    "formato_preferido": [
+      "ebook",
+      "guia pdf",
+      "mini curso"
+    ],
     "usar_order_bump": true,
     "usar_upsell": true
   },
@@ -32,7 +46,7 @@
     "taxa_fixa": 2.49,
     "imposto": 0.06,
     "reembolso_estimado": 0.05,
-    "margem_alvo": 0.30
+    "margem_alvo": 0.3
   },
   "marca": {
     "nome": "",
@@ -40,5 +54,18 @@
     "cor_secundaria": "#f5a524",
     "fonte": "Inter"
   },
-  "projeto_ativo": null
+  "projeto_ativo": null,
+  "financeiro_eua": {
+    "plataforma": "digistore24",
+    "taxa_plataforma": 0.079,
+    "taxa_fixa": 1.0,
+    "imposto": 0.0,
+    "reembolso_estimado": 0.08,
+    "margem_alvo": 0.3,
+    "faixa_preco": [
+      17,
+      37
+    ],
+    "garantia_dias": 60
+  }
 }

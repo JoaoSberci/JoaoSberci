@@ -12,6 +12,29 @@ Biblioteca de Anúncios da Meta e levar a oferta do zero até a campanha rodando
  [6] Gerar criativos            → ângulos, ganchos, roteiros, estáticos e copies
  [7] Meta Ads                   → estrutura de campanha, regras de corte/escala, diagnóstico
  [8] Configurações              → nichos, ticket, taxas, marca, projetos
+ [9] Espionar oferta & criar melhor (EUA)
+                                → entra na oferta escolhida do ranking, vê e analisa tudo
+                                  (anúncios, criativos, páginas, funil até o checkout) e cria
+                                  uma oferta superior para os EUA, com funil e página de vendas
+                                  em inglês
+```
+
+### Opção 9 — como funciona
+
+1. Você escolhe a oferta pelo **rank** da mineração (ou manda o link).
+2. `espionar_oferta.js` coleta todos os anúncios ativos da página, baixa os criativos
+   vencedores, abre as páginas de destino no desktop e no celular (prints + texto completo)
+   e **segue o funil clicando no CTA até o checkout**. Tudo vai para `referencia/dossie.md`.
+3. O Claude olha os prints e criativos, monta um **Scorecard de 13 critérios** (nota 0–10)
+   e lista as brechas para vencer a referência.
+4. Valida a demanda nos EUA minerando a Biblioteca com `--pais US` e termos em inglês.
+5. Cria a oferta melhor (Big Idea, mecanismo, value stack em US$, garantia de 30–60 dias),
+   o funil (bump, upsell, downsell, e-mails) e as páginas `index.html`, `upsell.html` e
+   `thank-you.html` em inglês americano, com os avisos exigidos pela FTC.
+
+```bash
+node .claude/skills/minerador-ofertas/scripts/espionar_oferta.js --rank 1
+node .claude/skills/minerador-ofertas/scripts/espionar_oferta.js --page-id 123456789 --pais US
 ```
 
 ## Instalação
@@ -96,8 +119,8 @@ Depois de minerar, o resultado sai **ranqueado por escala**, com **anúncios no 
 .claude/skills/minerador-ofertas/
 ├── SKILL.md                 # menu e roteamento
 ├── references/              # playbook de cada opção + nichos, sinais de escala, compliance
-├── scripts/                 # minerar_ads.js, analisar_lp.js, gerar_pdf.js, calc_funil.py, setup.sh
-└── templates/               # config.json, ebook.html, pagina-vendas.html
+├── scripts/                 # minerar_ads.js, espionar_oferta.js, analisar_lp.js, gerar_pdf.js, calc_funil.py, setup.sh
+└── templates/               # config.json, ebook.html, pagina-vendas.html, sales-page-us.html, upsell-us.html
 ```
 
 Tudo o que a skill gera fica em `minerador/` na pasta onde você está (ignorado pelo git).

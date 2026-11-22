@@ -3,6 +3,7 @@
 Calculadora de funil de infoproduto: ticket médio, margem, CPA máximo e ROAS de equilíbrio.
 
 Uso:
+  EUA (Stripe 2,9% + US$ 0,30):  python3 calc_funil.py --moeda USD --preco 37 --taxa-plataforma 0.029 --taxa-fixa 0.30 ...
   python3 calc_funil.py --preco 27 [--bump 17 --bump-taxa 0.35] [--upsell 97 --upsell-taxa 0.10] \
       [--downsell 47 --downsell-taxa 0.08] [--taxa-plataforma 0.099 --taxa-fixa 1.0] \
       [--imposto 0.06] [--reembolso 0.05] [--custo-fixo-venda 0] [--margem-alvo 0.30] \
@@ -83,13 +84,17 @@ def main():
     p.add_argument("--custo-fixo-venda", type=float, default=0, help="custo por venda (ferramentas, entrega)")
     p.add_argument("--margem-alvo", type=float, default=0.30, help="lucro desejado sobre a receita bruta")
     p.add_argument("--cpa-atual", type=float, default=0)
+    p.add_argument("--moeda", choices=["BRL", "USD"], default="BRL", help="BRL (R$) ou USD ($) — só muda a formatação")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     r = calcular(a)
     if a.json:
         print(json.dumps(r, ensure_ascii=False, indent=2))
         return
-    brl = lambda v: f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    if a.moeda == "USD":
+        brl = lambda v: f"${v:,.2f}"
+    else:
+        brl = lambda v: f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     print("\n=== FUNIL ===")
     for i in r["itens"]:
         print(f"  {i['item']:<18} {brl(i['preco']):>12}  aceite {i['taxa_aceite']*100:5.1f}%  → {brl(i['receita_por_venda'])}/venda")

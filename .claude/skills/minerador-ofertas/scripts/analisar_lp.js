@@ -7,7 +7,7 @@
  * garantia, contador, depoimentos, FAQ e o texto completo da página. Salva print de página inteira.
  *
  * Uso:
- *   node analisar_lp.js <url> [<url2> ...] [--out pasta] [--mobile]
+ *   node analisar_lp.js <url> [<url2> ...] [--out pasta] [--mobile] [--locale en-US]
  *
  * Saída (por URL): <pasta>/<dominio>.json, <dominio>.txt (texto limpo) e <dominio>.png
  */
@@ -16,8 +16,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const CHECKOUT_RE = /(hotmart\.com|hotm\.art|kiwify\.com\.br|kiwify\.app|eduzz\.com|monetizze\.com\.br|braip\.com|perfectpay\.com\.br|cakto\.com\.br|ticto\.(?:com\.br|app)|lastlink\.com|greenn\.com\.br|pepper\.com\.br|payt\.com\.br|yampi\.com\.br|appmax\.com\.br|doppus\.com)/i;
-const PLAYER_RE = /(youtube\.com\/embed|youtu\.be|player\.vimeo\.com|vturb|converteai|pandavideo|panda\.video|wistia|vidalytics|smartplayer|scripts\.converteai)/i;
+const CHECKOUT_RE = /(hotmart\.com|hotm\.art|kiwify\.com\.br|kiwify\.app|eduzz\.com|monetizze\.com\.br|braip\.com|perfectpay\.com\.br|cakto\.com\.br|ticto\.(?:com\.br|app)|lastlink\.com|greenn\.com\.br|pepper\.com\.br|payt\.com\.br|yampi\.com\.br|appmax\.com\.br|doppus\.com|clickbank\.net|clkbank\.com|digistore24\.com|checkout-ds24\.com|buygoods\.com|buy\.stripe\.com|checkout\.stripe\.com|samcart\.com|thrivecart\.com|gumroad\.com|stan\.store|payhip\.com|kajabi\.com|teachable\.com|podia\.com|lemonsqueezy\.com|\/cart|\/checkout)/i;
+const PLAYER_RE = /(youtube\.com\/embed|youtu\.be|player\.vimeo\.com|vturb|converteai|pandavideo|panda\.video|wistia|vidalytics|smartplayer|scripts\.converteai|jwplayer|jwplatform|bunny|mediadelivery|cloudflarestream|videodelivery|elite-player|spotlightr)/i;
 
 async function analisar(context, url, out, log) {
   const page = await context.newPage();
@@ -45,18 +45,20 @@ async function analisar(context, url, out, log) {
       titulo: document.title,
       descricao: (document.querySelector('meta[name="description"]') || {}).content || null,
       h1: heads('h1'), h2: heads('h2'), h3: heads('h3'),
-      precos: [...new Set(txt.match(/R\$\s?\d{1,5}(?:[.,]\d{3})*(?:[.,]\d{2})?/g) || [])],
-      parcelamento: [...new Set(txt.match(/\d{1,2}\s?x\s?(?:de\s)?R\$\s?\d+[.,]?\d*/gi) || [])],
+      precos: [...new Set(txt.match(/(?:R\$|US\$|\$)\s?\d{1,5}(?:[.,]\d{3})*(?:[.,]\d{2})?/g) || [])],
+      parcelamento: [...new Set(txt.match(/\d{1,2}\s?x\s?(?:de\s)?(?:R\$|\$)\s?\d+[.,]?\d*|\d\s(?:easy\s)?payments? of \$\s?\d+[.,]?\d*/gi) || [])],
       checkouts: [...new Set(links.filter(l => CHK.test(l.href)).map(l => l.href))].slice(0, 10),
       botoes: [...new Set(links.filter(l => l.texto && l.texto.length < 60).map(l => l.texto))].slice(0, 20),
       vsl: iframes.some(s => PLY.test(s)) || scripts.some(s => PLY.test(s)) || !!document.querySelector('video, vturb-smartplayer'),
       players: [...new Set([...iframes, ...scripts].filter(s => PLY.test(s)))].slice(0, 5),
-      quiz: /quiz|pergunta \d|responda|descubra (qual|seu)|etapa \d de \d/i.test(txt) && document.querySelectorAll('button, input[type=radio]').length > 3,
-      garantia: (txt.match(/garantia[^.\n]{0,80}/i) || [null])[0],
-      contador: !!document.querySelector('[class*=countdown], [id*=countdown], [class*=timer], [id*=timer]') || /oferta (termina|expira)|últimas? (horas|vagas)/i.test(txt),
-      depoimentos: conta(/depoimento|resultado(s)? (de|das|dos) (alunas?|clientes)|o que (dizem|falam)/g) + document.querySelectorAll('[class*=testimon], [class*=depoiment]').length,
-      faq: /perguntas frequentes|faq|dúvidas frequentes/i.test(txt),
-      bonus: [...new Set((txt.match(/b[ôo]nus\s?(#?\d+|exclusivo)?[^\n]{0,90}/gi) || []).map(s => s.trim()))].slice(0, 10),
+      quiz: /quiz|pergunta \d|responda|descubra (qual|seu)|etapa \d de \d|question \d|step \d of \d|take the (quiz|test)|find out (which|your)/i.test(txt) && document.querySelectorAll('button, input[type=radio]').length > 3,
+      garantia: ((txt.match(/[^.\n]{0,40}(?:garantia|guarantee)[^.\n]{0,80}/i) || [null])[0] || '').trim() || null,
+      contador: !!document.querySelector('[class*=countdown], [id*=countdown], [class*=timer], [id*=timer]') || /oferta (termina|expira)|últimas? (horas|vagas)|offer (ends|expires)|only \d+ (left|spots)/i.test(txt),
+      depoimentos: conta(/depoimento|resultado(s)? (de|das|dos) (alunas?|clientes)|o que (dizem|falam)|testimonial|reviews?\b|what (our )?(customers|students|members) (say|are saying)/g) + document.querySelectorAll('[class*=testimon], [class*=depoiment], [class*=review]').length,
+      faq: /perguntas frequentes|faq|dúvidas frequentes|frequently asked/i.test(txt),
+      bonus: [...new Set((txt.match(/b[ôo]nus\s?(#?\d+|exclusivo|exclusive)?[^\n]{0,90}/gi) || []).map(s => s.trim()))].slice(0, 10),
+      ctas: [...document.querySelectorAll('a[href], button')].filter(e => /compr|quero|garant|acess|buy|get |order|add to cart|start|claim|yes|join|enroll|download|checkout|continue/i.test(e.innerText || '')).map(e => ({ texto: (e.innerText || '').trim().slice(0, 80), href: e.href || null })).slice(0, 15),
+      idioma: document.documentElement.lang || null,
       pixels: {
         meta: !!(window.fbq || scripts.some(s => /connect\.facebook\.net/.test(s))),
         gtm: scripts.some(s => /googletagmanager/.test(s)),
@@ -92,9 +94,11 @@ async function main() {
   const urls = [];
   let out = path.join('minerador', 'paginas');
   let mobile = false;
+  let locale = 'pt-BR';
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--out') out = args[++i];
     else if (args[i] === '--mobile') mobile = true;
+    else if (args[i] === '--locale') locale = args[++i];
     else if (args[i] === '-h' || args[i] === '--help') { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return; }
     else urls.push(args[i]);
   }
@@ -105,7 +109,7 @@ async function main() {
     console.error('Playwright não encontrado. Rode: npm i playwright && npx playwright install chromium'); process.exit(3);
   }
   const browser = await chromium.launch();
-  const context = await browser.newContext(mobile ? { ...devices['iPhone 13'], locale: 'pt-BR' } : { locale: 'pt-BR', viewport: { width: 1366, height: 900 } });
+  const context = await browser.newContext(mobile ? { ...devices['iPhone 13'], locale } : { locale, viewport: { width: 1366, height: 900 } });
   const resultados = [];
   for (const u of urls) {
     console.error(`→ analisando ${u}`);
@@ -118,5 +122,7 @@ async function main() {
     vsl: r.vsl, quiz: r.quiz, garantia: r.garantia, bonus: r.bonus.length, depoimentos: r.depoimentos, arquivo: r.arquivo, texto: r.texto, print: r.print,
   })), null, 2));
 }
+
+module.exports = { analisar, CHECKOUT_RE };
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

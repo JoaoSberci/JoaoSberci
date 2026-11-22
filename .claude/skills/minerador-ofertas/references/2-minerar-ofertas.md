@@ -29,6 +29,8 @@ NODE_PATH=minerador/node_modules node "$SKILL/scripts/minerar_ads.js" \
 ```
 - `--quente-min` / `--morna-min`: anúncios no ar necessários para QUENTE/MORNA — use os
   valores de `config.json → mineracao` (`quente_min_anuncios`, `morna_min_anuncios`).
+- **Mercado americano**: `--pais US` com termos em inglês de `mercado-eua.md` §3
+  (ex.: `--pais US --q "menopause belly fat" --q "dog training" --q "adhd planner"`).
 - `--aprofundar N` abre a página dos N melhores anunciantes para contar o total real de
   anúncios (a busca por termo só mostra os que contêm o termo). Use 3–5; cada um custa ~30 s.
 - Muitos termos? Salve em `minerador/termos.txt` e use `--termos minerador/termos.txt`.

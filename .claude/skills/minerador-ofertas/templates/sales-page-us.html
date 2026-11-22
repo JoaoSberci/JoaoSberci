@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PRODUCT_NAME}}</title>
+<meta name="description" content="{{SHORT_PROMISE}}">
+<!--
+  US DIRECT-RESPONSE SALES PAGE — Minerador de Ofertas
+  Mobile first, built for cold Meta traffic in the United States.
+  - Replace every {{PLACEHOLDER}}. Remove optional blocks you don't use (VSL, testimonials).
+  - Testimonials: REAL only, with typical-results disclosure (FTC Endorsement Guides, 16 CFR 255).
+  - No income or health-cure guarantees. Keep the disclaimers in the footer.
+  - Paste your Meta Pixel / GTM in <head> before publishing. Checkout: Stripe / ThriveCart / SamCart / ClickBank / Digistore24 link.
+-->
+<style>
+  :root { --brand: {{BRAND_COLOR}}; --cta: #f59e0b; --cta-hover: #d97706; --cta-text: #111827; --ink: #111827; --muted: #4b5563; --bg: #ffffff; --bg-alt: #f8fafc; --line: #e5e7eb; --good: #16a34a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 18px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 48px 0; } section.alt { background: var(--bg-alt); }
+  .bar { background: var(--brand); color: #fff; text-align: center; font-size: 14px; font-weight: 700; padding: 9px 12px; }
+  .pre { text-transform: uppercase; letter-spacing: .06em; font-size: 14px; font-weight: 800; color: var(--brand); margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 6.2vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.01em; }
+  h2 { font-size: clamp(25px, 4.8vw, 34px); line-height: 1.18; margin: 0 0 18px; }
+  h3 { font-size: 21px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 20px; }
+  .hero-img, .vsl { width: 100%; border-radius: 14px; margin: 24px 0; display: block; }
+  .vsl { aspect-ratio: 16/9; background: #0f172a; color: #94a3b8; display: flex; align-items: center; justify-content: center; }
+  .cta { display: block; width: 100%; max-width: 520px; margin: 24px auto 8px; text-align: center; background: var(--cta); color: var(--cta-text); text-decoration: none; font-weight: 900; font-size: 20px; padding: 19px 20px; border-radius: 12px; box-shadow: 0 10px 24px rgba(245,158,11,.35); }
+  .cta small { display: block; font-weight: 600; font-size: 14px; margin-top: 2px; }
+  .cta:hover { background: var(--cta-hover); }
+  .trust { text-align: center; color: var(--muted); font-size: 14px; }
+  ul.check { list-style: none; padding: 0; margin: 0; } ul.check li { padding: 9px 0 9px 34px; position: relative; }
+  ul.check li::before { content: "✓"; position: absolute; left: 0; top: 8px; color: var(--good); font-weight: 900; font-size: 20px; }
+  ul.cross li::before { content: "✗"; color: #dc2626; }
+  .story p { margin: 0 0 16px; }
+  .stack { border: 2px dashed var(--brand); border-radius: 14px; padding: 18px; background: #fff; }
+  .stack .row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .stack .row:last-child { border-bottom: 0; }
+  .stack .val { color: var(--muted); white-space: nowrap; }
+  .total { text-align: center; margin-top: 22px; }
+  .total .was { color: var(--muted); text-decoration: line-through; font-size: 20px; }
+  .total .now { font-size: 58px; font-weight: 900; color: var(--good); line-height: 1; margin: 6px 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 12px 0; }
+  .tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
+  .guarantee { display: flex; gap: 18px; align-items: center; }
+  .seal { flex: 0 0 96px; height: 96px; border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 14px; line-height: 1.2; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  summary { font-weight: 700; cursor: pointer; }
+  .ps p { margin: 0 0 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 16px 64px; }
+  footer p { max-width: 720px; margin: 8px auto; }
+  @media (max-width: 520px) {
+    .guarantee { flex-direction: column; text-align: center; }
+    .stack .row { flex-direction: column; gap: 4px; }
+    .stack .val { white-space: normal; font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">{{TOP_BAR}}</div>
+
+<!-- 1. HERO: callout + big promise + mechanism hint + visual + CTA -->
+<section><div class="wrap">
+  <p class="pre">{{PRE_HEADLINE}}</p>
+  <h1>{{HEADLINE}}</h1>
+  <p class="sub">{{SUBHEADLINE}}</p>
+  <!-- OPTIONAL VSL: replace this div with your player embed (Vidalytics, Wistia, VTurb...) -->
+  <div class="vsl">{{VSL_EMBED_OR_REMOVE}}</div>
+  <!-- OR product image: <img class="hero-img" src="{{PRODUCT_MOCKUP}}" alt="{{PRODUCT_NAME}}"> -->
+  <a class="cta" href="{{CHECKOUT_URL}}">{{CTA_TEXT}}<small>{{CTA_SUBTEXT}}</small></a>
+  <p class="trust">Instant digital access · Secure checkout · {{GUARANTEE_DAYS}}-day money-back guarantee</p>
+</div></section>
+
+<!-- 2. PROBLEM / AGITATE (third person or situational — Meta personal-attributes policy) -->
+<section class="alt"><div class="wrap">
+  <h2>{{PROBLEM_TITLE}}</h2>
+  <ul class="check cross">
+    <li>{{PAIN_1}}</li>
+    <li>{{PAIN_2}}</li>
+    <li>{{PAIN_3}}</li>
+  </ul>
+  <p>{{AGITATE_LINE}}</p>
+</div></section>
+
+<!-- 3. STORY + DISCOVERY / UNIQUE MECHANISM -->
+<section><div class="wrap story">
+  <h2>{{MECHANISM_TITLE}}</h2>
+  <p>{{STORY_PARAGRAPH_1}}</p>
+  <p>{{STORY_PARAGRAPH_2}}</p>
+  <p><strong>{{MECHANISM_ONE_LINER}}</strong></p>
+</div></section>
+
+<!-- 4. INTRODUCING THE PRODUCT + BENEFITS -->
+<section class="alt"><div class="wrap">
+  <h2>Introducing {{PRODUCT_NAME}}</h2>
+  <p>{{PRODUCT_DESCRIPTION}}</p>
+  <ul class="check">
+    <li><strong>{{BENEFIT_1}}</strong> — {{BENEFIT_1_DETAIL}}</li>
+    <li><strong>{{BENEFIT_2}}</strong> — {{BENEFIT_2_DETAIL}}</li>
+    <li><strong>{{BENEFIT_3}}</strong> — {{BENEFIT_3_DETAIL}}</li>
+    <li><strong>{{BENEFIT_4}}</strong> — {{BENEFIT_4_DETAIL}}</li>
+  </ul>
+  <a class="cta" href="{{CHECKOUT_URL}}">{{CTA_TEXT}}</a>
+</div></section>
+
+<!-- 5. TESTIMONIALS — REAL ONLY, delete this whole section if you don't have them yet -->
+<section><div class="wrap">
+  <h2>{{SOCIAL_PROOF_TITLE}}</h2>
+  <div class="card">“{{REAL_TESTIMONIAL}}” — <strong>{{FIRST_NAME_INITIAL}}</strong>, {{CITY_STATE}}</div>
+  <p class="trust">Individual results vary. These are real customers; their results are not guaranteed and may not be typical.</p>
+</div></section>
+
+<!-- 6. VALUE STACK + PRICE -->
+<section class="alt"><div class="wrap">
+  <h2>Here's everything you get today</h2>
+  <div class="stack">
+    <div class="row"><div><strong>{{PRODUCT_NAME}}</strong><br><span class="trust">{{CORE_DESC}}</span></div><div class="val">${{CORE_VALUE}} value</div></div>
+    <div class="row"><div><span class="tag">Bonus #1</span><br><strong>{{BONUS_1}}</strong> — {{BONUS_1_DESC}}</div><div class="val">${{BONUS_1_VALUE}} value</div></div>
+    <div class="row"><div><span class="tag">Bonus #2</span><br><strong>{{BONUS_2}}</strong> — {{BONUS_2_DESC}}</div><div class="val">${{BONUS_2_VALUE}} value</div></div>
+    <div class="row"><div><span class="tag">Bonus #3</span><br><strong>{{BONUS_3}}</strong> — {{BONUS_3_DESC}}</div><div class="val">${{BONUS_3_VALUE}} value</div></div>
+  </div>
+  <div class="total">
+    <div class="was">Total value: ${{TOTAL_VALUE}}</div>
+    <div>Get instant access today for just</div>
+    <div class="now">${{PRICE}}</div>
+    <div class="trust">One-time payment · No subscription</div>
+  </div>
+  <a class="cta" href="{{CHECKOUT_URL}}">{{CTA_TEXT}}<small>Visa · Mastercard · Amex · PayPal · Apple Pay</small></a>
+</div></section>
+
+<!-- 7. GUARANTEE -->
+<section><div class="wrap guarantee">
+  <div class="seal">{{GUARANTEE_DAYS}}-DAY<br>MONEY-BACK<br>GUARANTEE</div>
+  <div><h2 style="margin-bottom:8px">Try it risk-free</h2><p>{{GUARANTEE_TEXT}}</p></div>
+</div></section>
+
+<!-- 8. FAQ (6–8 real objections) -->
+<section class="alt"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <details><summary>How do I get access?</summary><p>{{ANSWER_ACCESS}}</p></details>
+  <details><summary>Is this a subscription?</summary><p>No. It's a one-time payment of ${{PRICE}}.</p></details>
+  <details><summary>{{QUESTION_3}}</summary><p>{{ANSWER_3}}</p></details>
+  <details><summary>{{QUESTION_4}}</summary><p>{{ANSWER_4}}</p></details>
+  <details><summary>What if it doesn't work for me?</summary><p>You're covered by our {{GUARANTEE_DAYS}}-day money-back guarantee. Email {{SUPPORT_EMAIL}} and we'll refund you.</p></details>
+</div></section>
+
+<!-- 9. CLOSE + P.S. -->
+<section><div class="wrap ps">
+  <h2>{{CLOSE_TITLE}}</h2>
+  <p>{{CLOSE_PARAGRAPH}}</p>
+  <a class="cta" href="{{CHECKOUT_URL}}">{{CTA_TEXT}}</a>
+  <p><strong>P.S.</strong> {{PS_LINE}}</p>
+</div></section>
+
+<footer>
+  <p>© {{YEAR}} {{COMPANY_NAME}} · <a href="{{PRIVACY_URL}}">Privacy Policy</a> · <a href="{{TERMS_URL}}">Terms</a> · <a href="{{REFUND_URL}}">Refund Policy</a> · <a href="mailto:{{SUPPORT_EMAIL}}">Contact</a></p>
+  <p>This site is not part of the Facebook™ website or Meta Platforms, Inc. Additionally, this site is not endorsed by Facebook in any way. FACEBOOK™ is a trademark of Meta Platforms, Inc.</p>
+  <p>{{RESULTS_DISCLAIMER}} The information on this page is for educational purposes only and is not medical, financial or legal advice.</p>
+</footer>
+
+</body>
+</html>
