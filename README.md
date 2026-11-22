@@ -1,0 +1,93 @@
+# Minerador de Ofertas — skill para Claude Code
+
+Skill para **minerar ofertas escaladas de infoproduto** (low, médio e high ticket) na
+Biblioteca de Anúncios da Meta e levar a oferta do zero até a campanha rodando.
+
+```
+ [1] Setup & Diagnóstico        → checa ambiente e monta seu perfil
+ [2] Minerar ofertas escaladas  → varre a Biblioteca de Anúncios e ranqueia por escala
+ [3] Analisar & Definir produto → engenharia reversa da oferta + seu produto diferenciado
+ [4] Gerar entregável           → ebook/guia/curso escrito e diagramado em PDF
+ [5] Modelar funil              → página de vendas, bump, upsell e números (CPA/ROAS)
+ [6] Gerar criativos            → ângulos, ganchos, roteiros, estáticos e copies
+ [7] Meta Ads                   → estrutura de campanha, regras de corte/escala, diagnóstico
+ [8] Configurações              → nichos, ticket, taxas, marca, projetos
+```
+
+## Instalação
+
+**No projeto** (já está pronto neste repositório):
+```
+.claude/skills/minerador-ofertas/
+```
+Abra o Claude Code dentro desta pasta e digite `/minerador-ofertas`.
+
+**Global** (disponível em qualquer pasta):
+```bash
+mkdir -p ~/.claude/skills
+cp -r .claude/skills/minerador-ofertas ~/.claude/skills/
+```
+
+**Dependências** (para minerar e gerar PDF):
+- Node.js 18+
+- Playwright + Chromium — a opção [1] instala para você, ou:
+  ```bash
+  bash .claude/skills/minerador-ofertas/scripts/setup.sh --instalar
+  ```
+- Python 3 (só para a calculadora de funil)
+
+> A mineração abre `facebook.com/ads/library` num navegador. Rode no seu computador:
+> ambientes em nuvem com rede restrita normalmente bloqueiam o Facebook. Se a Meta
+> pedir login/captcha, use `--headful` para logar uma vez.
+
+## Uso rápido
+
+```
+/minerador-ofertas                       → abre o menu
+/minerador-ofertas 2 receitas fit        → minera direto o nicho
+/minerador-ofertas 7                     → vai direto para Meta Ads
+```
+
+Scripts que você também pode rodar na mão:
+
+```bash
+# minerar termos e aprofundar as 5 melhores páginas
+node .claude/skills/minerador-ofertas/scripts/minerar_ads.js --q "amigurumi" --q "crochê iniciante" --aprofundar 5
+
+# todos os anúncios ativos de uma página específica
+node .claude/skills/minerador-ofertas/scripts/minerar_ads.js --page-id 123456789
+
+# raio-x de uma página de vendas (preço, checkout, VSL, bônus, print)
+node .claude/skills/minerador-ofertas/scripts/analisar_lp.js https://exemplo.com/oferta --mobile
+
+# números do funil: ticket médio, CPA de equilíbrio e ROAS alvo
+python3 .claude/skills/minerador-ofertas/scripts/calc_funil.py --preco 27 --bump 17 --upsell 67 --cpa-atual 22
+
+# HTML do ebook → PDF
+node .claude/skills/minerador-ofertas/scripts/gerar_pdf.js minerador/projetos/meu-produto/entregavel/ebook.html
+```
+
+## Como a escala é medida
+
+A Biblioteca de Anúncios não mostra gasto de anúncios comerciais no Brasil, então o
+score (0–100) combina sinais indiretos: volume de anúncios ativos, anúncio mais antigo
+ainda rodando, criativos novos nos últimos 7 dias, duplicação do mesmo criativo,
+mesma oferta em várias páginas e cara de infoproduto (checkout Kiwify/Hotmart/etc.).
+Detalhes em `.claude/skills/minerador-ofertas/references/sinais-de-escala.md`.
+
+## Estrutura
+
+```
+.claude/skills/minerador-ofertas/
+├── SKILL.md                 # menu e roteamento
+├── references/              # playbook de cada opção + nichos, sinais de escala, compliance
+├── scripts/                 # minerar_ads.js, analisar_lp.js, gerar_pdf.js, calc_funil.py, setup.sh
+└── templates/               # config.json, ebook.html, pagina-vendas.html
+```
+
+Tudo o que a skill gera fica em `minerador/` na pasta onde você está (ignorado pelo git).
+
+## Aviso
+
+Modele a estratégia, não copie: textos, criativos, marcas e conteúdo dos concorrentes são
+protegidos. Siga as políticas de anúncios da Meta e o CDC. Veja `references/compliance.md`.

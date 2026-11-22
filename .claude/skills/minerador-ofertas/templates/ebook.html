@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO}}</title>
+<!--
+  TEMPLATE DE EBOOK — Minerador de Ofertas
+  Como usar: copie para projetos/<slug>/entregavel/ebook.html, troque os {{PLACEHOLDERS}},
+  duplique os blocos <section class="capitulo"> quantas vezes precisar e rode:
+    node <skill>/scripts/gerar_pdf.js ebook.html
+  Componentes prontos: .destaque, .passo, .checklist, .tabela, .receita, .exercicio, .citacao.
+-->
+<style>
+  :root {
+    --primaria: {{COR_PRIMARIA}};      /* ex.: #1f6feb */
+    --secundaria: {{COR_SECUNDARIA}};  /* ex.: #f5a524 */
+    --texto: #1d2330;
+    --suave: #5b6475;
+    --fundo-suave: #f4f6fa;
+  }
+  @page { size: A4; margin: 22mm 20mm 24mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--texto); font-size: 11.5pt; line-height: 1.6; margin: 0; }
+
+  /* capa */
+  .capa { height: 297mm; width: 210mm; padding: 40mm 22mm; display: flex; flex-direction: column; justify-content: space-between;
+          background: linear-gradient(160deg, var(--primaria) 0%, #0b1530 100%); color: #fff; page-break-after: always; }
+  .capa .selo { display: inline-block; background: var(--secundaria); color: #111; font-weight: 700; padding: 6px 14px; border-radius: 99px; font-size: 10pt; letter-spacing: .04em; text-transform: uppercase; }
+  .capa h1 { font-size: 40pt; line-height: 1.08; margin: 18mm 0 6mm; font-weight: 800; }
+  .capa .subtitulo { font-size: 15pt; opacity: .9; max-width: 150mm; }
+  .capa .autor { font-size: 11pt; opacity: .8; border-top: 1px solid rgba(255,255,255,.3); padding-top: 6mm; }
+
+  /* páginas internas */
+  h2 { color: var(--primaria); font-size: 22pt; line-height: 1.2; margin: 0 0 4mm; }
+  h3 { font-size: 14pt; margin: 8mm 0 2mm; }
+  p { margin: 0 0 3.5mm; }
+  .capitulo { page-break-before: always; }
+  .capitulo .num { color: var(--secundaria); font-weight: 800; font-size: 11pt; letter-spacing: .1em; text-transform: uppercase; }
+  .sumario ol { padding-left: 5mm; } .sumario li { margin: 2mm 0; font-size: 12.5pt; }
+
+  .destaque { background: var(--fundo-suave); border-left: 4px solid var(--primaria); padding: 4mm 5mm; border-radius: 0 6px 6px 0; margin: 5mm 0; page-break-inside: avoid; }
+  .destaque.alerta { border-color: var(--secundaria); }
+  .citacao { font-size: 14pt; font-style: italic; color: var(--suave); border-left: 3px solid var(--secundaria); padding-left: 5mm; margin: 6mm 0; }
+  .passo { display: flex; gap: 4mm; margin: 4mm 0; page-break-inside: avoid; }
+  .passo .n { flex: 0 0 9mm; height: 9mm; border-radius: 50%; background: var(--primaria); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .checklist { list-style: none; padding: 0; } .checklist li { padding: 1.5mm 0 1.5mm 8mm; position: relative; }
+  .checklist li::before { content: ""; position: absolute; left: 0; top: 2.6mm; width: 4mm; height: 4mm; border: 1.6px solid var(--primaria); border-radius: 3px; }
+  table.tabela { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 10.5pt; page-break-inside: avoid; }
+  .tabela th { background: var(--primaria); color: #fff; text-align: left; padding: 2.5mm 3mm; }
+  .tabela td { border-bottom: 1px solid #dde2ea; padding: 2.5mm 3mm; }
+  .receita, .exercicio { border: 1px solid #dde2ea; border-radius: 8px; padding: 5mm; margin: 5mm 0; page-break-inside: avoid; }
+  .receita h3, .exercicio h3 { margin-top: 0; }
+  .meta { color: var(--suave); font-size: 10pt; }
+  .linhas { border-bottom: 1px solid #cfd5df; height: 8mm; }
+  .bonus { background: #111827; color: #fff; padding: 6mm; border-radius: 10px; }
+  .bonus h2 { color: var(--secundaria); }
+  .fim { text-align: center; padding-top: 40mm; }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <div><span class="selo">{{SELO}}</span></div>
+  <div>
+    <h1>{{TITULO}}</h1>
+    <div class="subtitulo">{{SUBTITULO}}</div>
+  </div>
+  <div class="autor">{{AUTOR}}</div>
+</section>
+
+<section class="sumario">
+  <h2>Sumário</h2>
+  <ol>
+    <li>{{CAPITULO_1}}</li>
+    <li>{{CAPITULO_2}}</li>
+    <!-- ... -->
+  </ol>
+  <div class="destaque"><strong>Como usar este material:</strong> {{COMO_USAR}}</div>
+</section>
+
+<section class="capitulo">
+  <div class="num">Capítulo 1</div>
+  <h2>{{CAPITULO_1}}</h2>
+  <p>{{TEXTO}}</p>
+
+  <div class="passo"><div class="n">1</div><div><strong>{{PASSO}}</strong><br>{{EXPLICACAO}}</div></div>
+  <div class="passo"><div class="n">2</div><div><strong>{{PASSO}}</strong><br>{{EXPLICACAO}}</div></div>
+
+  <div class="destaque alerta"><strong>Erro comum:</strong> {{ERRO_COMUM}}</div>
+
+  <h3>Checklist do capítulo</h3>
+  <ul class="checklist">
+    <li>{{ITEM}}</li>
+    <li>{{ITEM}}</li>
+  </ul>
+</section>
+
+<!-- Exemplo de bloco de receita/exercício (apague se não usar)
+<div class="receita">
+  <h3>Nome da receita</h3>
+  <div class="meta">Rende 4 porções · 20 min · 180 kcal/porção</div>
+  <p><strong>Ingredientes:</strong> ...</p>
+  <p><strong>Modo de preparo:</strong> ...</p>
+</div>
+-->
+
+<section class="capitulo bonus">
+  <div class="num">Bônus</div>
+  <h2>{{TITULO_BONUS}}</h2>
+  <p>{{TEXTO_BONUS}}</p>
+</section>
+
+<section class="capitulo fim">
+  <h2>Próximos passos</h2>
+  <p>{{FECHAMENTO}}</p>
+  <p class="meta">{{AVISO_LEGAL}}</p>
+</section>
+
+</body>
+</html>

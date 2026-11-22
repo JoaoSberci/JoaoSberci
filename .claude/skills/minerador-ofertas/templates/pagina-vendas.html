@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NOME_PRODUTO}}</title>
+<meta name="description" content="{{PROMESSA_CURTA}}">
+<!--
+  TEMPLATE DE PÁGINA DE VENDAS LOW TICKET — Minerador de Ofertas
+  Estrutura validada para tráfego frio do Meta Ads (mobile first, leitura em 60–90s).
+  Troque os {{PLACEHOLDERS}}. Depoimentos: use SOMENTE depoimentos reais — remova a seção se não tiver.
+  Pixel: cole o código do Pixel/GTM no <head> antes de publicar.
+-->
+<style>
+  :root { --primaria: {{COR_PRIMARIA}}; --cta: #16a34a; --cta-hover: #15803d; --texto: #1d2330; --suave: #5b6475; --fundo: #ffffff; --fundo-alt: #f4f6fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.55; font-size: 17px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 44px 0; } section.alt { background: var(--fundo-alt); }
+  .topo { background: var(--primaria); color: #fff; text-align: center; font-size: 14px; padding: 8px 12px; font-weight: 600; }
+  h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.12; margin: 0 0 14px; }
+  h2 { font-size: clamp(23px, 4.6vw, 30px); line-height: 1.2; margin: 0 0 16px; }
+  .sub { color: var(--suave); font-size: 19px; }
+  .mockup { width: 100%; max-width: 420px; display: block; margin: 24px auto; border-radius: 12px; }
+  .cta { display: block; width: 100%; max-width: 460px; margin: 22px auto 8px; text-align: center; background: var(--cta); color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; padding: 18px 20px; border-radius: 12px; box-shadow: 0 8px 20px rgba(22,163,74,.3); text-transform: uppercase; }
+  .cta:hover { background: var(--cta-hover); }
+  .seguro { text-align: center; color: var(--suave); font-size: 13px; }
+  ul.check { list-style: none; padding: 0; } ul.check li { padding: 8px 0 8px 32px; position: relative; }
+  ul.check li::before { content: "✔"; position: absolute; left: 0; color: var(--cta); font-weight: 900; }
+  ul.x li::before { content: "✖"; color: #dc2626; }
+  .card { background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 18px; margin: 12px 0; }
+  .bonus .tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
+  .preco { text-align: center; }
+  .preco .de { color: var(--suave); text-decoration: line-through; }
+  .preco .por { font-size: 54px; font-weight: 900; color: var(--cta); line-height: 1; margin: 8px 0; }
+  .garantia { display: flex; gap: 16px; align-items: center; }
+  .garantia .selo { flex: 0 0 88px; height: 88px; border-radius: 50%; background: var(--primaria); color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 14px; }
+  details { background: #fff; border: 1px solid #e3e7ee; border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  summary { font-weight: 700; cursor: pointer; }
+  footer { text-align: center; color: var(--suave); font-size: 13px; padding: 30px 16px 60px; }
+</style>
+</head>
+<body>
+
+<div class="topo">{{BARRA_TOPO}}</div>
+
+<!-- 1. HERO: promessa + mecanismo + prova visual + CTA -->
+<section><div class="wrap">
+  <h1>{{HEADLINE}}</h1>
+  <p class="sub">{{SUBHEADLINE}}</p>
+  <img class="mockup" src="{{IMAGEM_MOCKUP}}" alt="{{NOME_PRODUTO}}">
+  <a class="cta" href="{{LINK_CHECKOUT}}">{{TEXTO_CTA}}</a>
+  <p class="seguro">Acesso imediato no seu e-mail · Compra segura · Garantia de {{DIAS_GARANTIA}} dias</p>
+</div></section>
+
+<!-- 2. DOR / IDENTIFICAÇÃO -->
+<section class="alt"><div class="wrap">
+  <h2>{{TITULO_DOR}}</h2>
+  <ul class="check x">
+    <li>{{DOR_1}}</li>
+    <li>{{DOR_2}}</li>
+    <li>{{DOR_3}}</li>
+  </ul>
+  <p>{{VIRADA}}</p>
+</div></section>
+
+<!-- 3. MECANISMO ÚNICO / O QUE É -->
+<section><div class="wrap">
+  <h2>{{TITULO_MECANISMO}}</h2>
+  <p>{{EXPLICACAO_MECANISMO}}</p>
+</div></section>
+
+<!-- 4. O QUE VOCÊ RECEBE -->
+<section class="alt"><div class="wrap">
+  <h2>O que você vai receber</h2>
+  <ul class="check">
+    <li><strong>{{ENTREGAVEL_1}}</strong> — {{BENEFICIO_1}}</li>
+    <li><strong>{{ENTREGAVEL_2}}</strong> — {{BENEFICIO_2}}</li>
+    <li><strong>{{ENTREGAVEL_3}}</strong> — {{BENEFICIO_3}}</li>
+  </ul>
+</div></section>
+
+<!-- 5. BÔNUS -->
+<section><div class="wrap bonus">
+  <h2>Bônus exclusivos de hoje</h2>
+  <div class="card"><span class="tag">Bônus 1</span><h3>{{BONUS_1}}</h3><p>{{DESC_BONUS_1}}</p></div>
+  <div class="card"><span class="tag">Bônus 2</span><h3>{{BONUS_2}}</h3><p>{{DESC_BONUS_2}}</p></div>
+</div></section>
+
+<!-- 6. DEPOIMENTOS (somente reais — apague esta seção se ainda não tiver) -->
+<section class="alt"><div class="wrap">
+  <h2>{{TITULO_PROVA}}</h2>
+  <div class="card">{{DEPOIMENTO_REAL}}</div>
+</div></section>
+
+<!-- 7. OFERTA / PREÇO -->
+<section><div class="wrap preco">
+  <h2>{{TITULO_OFERTA}}</h2>
+  <div class="de">De R$ {{PRECO_ANCORA}}</div>
+  <div class="por">R$ {{PRECO}}</div>
+  <div class="seguro">{{PARCELAMENTO}} · pagamento único</div>
+  <a class="cta" href="{{LINK_CHECKOUT}}">{{TEXTO_CTA}}</a>
+  <p class="seguro">Pix, cartão ou boleto · Acesso enviado na hora</p>
+</div></section>
+
+<!-- 8. GARANTIA -->
+<section class="alt"><div class="wrap garantia">
+  <div class="selo">{{DIAS_GARANTIA}} DIAS<br>DE GARANTIA</div>
+  <div><h2 style="margin-bottom:6px">Risco zero</h2><p>{{TEXTO_GARANTIA}}</p></div>
+</div></section>
+
+<!-- 9. FAQ -->
+<section><div class="wrap">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Como vou receber o acesso?</summary><p>{{RESPOSTA_ACESSO}}</p></details>
+  <details><summary>{{PERGUNTA_2}}</summary><p>{{RESPOSTA_2}}</p></details>
+  <details><summary>{{PERGUNTA_3}}</summary><p>{{RESPOSTA_3}}</p></details>
+  <a class="cta" href="{{LINK_CHECKOUT}}">{{TEXTO_CTA}}</a>
+</div></section>
+
+<footer>
+  {{NOME_EMPRESA}} · CNPJ {{CNPJ}} · <a href="{{LINK_PRIVACIDADE}}">Política de privacidade</a> · <a href="{{LINK_TERMOS}}">Termos de uso</a><br>
+  Este site não é afiliado ao Facebook ou à Meta Platforms, Inc. Resultados variam de pessoa para pessoa.
+</footer>
+
+</body>
+</html>

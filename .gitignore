@@ -1,0 +1,5 @@
+minerador/
+node_modules/
+debug-*.png
+debug-*.txt
+.DS_Store

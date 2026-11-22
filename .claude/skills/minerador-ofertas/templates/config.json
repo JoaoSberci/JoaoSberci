@@ -1,0 +1,42 @@
+{
+  "versao": 1,
+  "perfil": {
+    "nivel": "iniciante",
+    "orcamento_diario_trafego": 50,
+    "tem_conta_de_anuncios": true,
+    "plataforma_checkout": "kiwify",
+    "produz_video": false,
+    "aparece_no_video": false
+  },
+  "mineracao": {
+    "pais": "BR",
+    "nichos_foco": ["emagrecimento", "relacionamento", "renda extra", "receitas", "maternidade"],
+    "nichos_evitar": [],
+    "termos_extras": [],
+    "scrolls_por_busca": 20,
+    "aprofundar_top": 5,
+    "min_anuncios_relatorio": 5,
+    "score_minimo_escalada": 50
+  },
+  "oferta": {
+    "tipo_ticket": "low",
+    "faixa_preco": [19.9, 47],
+    "formato_preferido": ["ebook", "guia pdf", "mini curso"],
+    "usar_order_bump": true,
+    "usar_upsell": true
+  },
+  "financeiro": {
+    "taxa_plataforma": 0.0899,
+    "taxa_fixa": 2.49,
+    "imposto": 0.06,
+    "reembolso_estimado": 0.05,
+    "margem_alvo": 0.30
+  },
+  "marca": {
+    "nome": "",
+    "cor_primaria": "#1f6feb",
+    "cor_secundaria": "#f5a524",
+    "fonte": "Inter"
+  },
+  "projeto_ativo": null
+}
