@@ -441,11 +441,13 @@ function salvar(out, { anuncios, ofertas, multiPagina, termos, minAnuncios, pais
 async function minerarUrl(context, url, termo, maxScrolls, log) {
   const page = await context.newPage();
   const brutos = [];
+  let bloqueado = false;
   page.on('response', async resp => {
     const u = resp.url();
     if (!u.includes('/api/graphql') && !u.includes('/ads/library/async')) return;
     try {
       const txt = await resp.text();
+      if (/Rate limit exceeded|"code":\s*1675004/.test(txt)) bloqueado = true;
       if (!txt.includes('ad_archive_id')) return;
       for (const j of parseJsonFlexivel(txt)) brutos.push(...coletarAnuncios(j));
     } catch { /* corpo indisponível */ }
@@ -478,9 +480,15 @@ async function minerarUrl(context, url, termo, maxScrolls, log) {
     const debug = path.join(process.cwd(), `debug-${slug(termo)}-${Date.now()}`);
     await page.screenshot({ path: `${debug}.png`, fullPage: false }).catch(() => {});
     fs.writeFileSync(`${debug}.txt`, texto || '');
-    aviso = /entrar|log in|login|captcha|verifica/i.test(texto)
-      ? `"${termo}": a Meta pediu login/verificação. Rode com --headful e/ou --storage. Print: ${debug}.png`
-      : `"${termo}": nenhum anúncio capturado (layout pode ter mudado). Texto da página salvo em ${debug}.txt`;
+    if (bloqueado) {
+      aviso = `"${termo}": a Meta bloqueou a busca por limite de requisições ("Rate limit exceeded"). Acontece com IP de servidor/nuvem ou após muitas buscas seguidas. Rode no seu computador, espere alguns minutos, ou use uma sessão logada (--headful / --storage). Print: ${debug}.png`;
+    } else if (/nenhum anúncio corresponde|no ads match|no results/i.test(texto)) {
+      aviso = `"${termo}": a Biblioteca não retornou anúncios ativos para esse termo/país. Tente um termo mais curto ou outro país. Print: ${debug}.png`;
+    } else if (/captcha|verifica|security check|confirm (it's|its) you/i.test(texto) || (/(^|\n)(entrar|log in)(\n|$)/i.test(texto) && !/biblioteca de anúncios|ad library/i.test(texto))) {
+      aviso = `"${termo}": a Meta pediu login/verificação. Rode com --headful e/ou --storage. Print: ${debug}.png`;
+    } else {
+      aviso = `"${termo}": nenhum anúncio capturado (o layout pode ter mudado). Texto da página salvo em ${debug}.txt`;
+    }
   }
   await page.close();
   return { anuncios: brutos.map(b => normalizar(b, termo)), aviso };
