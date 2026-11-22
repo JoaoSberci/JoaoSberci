@@ -19,6 +19,8 @@
  *   --scrolls <n>        máximo de rolagens por busca (padrão 20)
  *   --aprofundar <n>     depois da busca, abre as N melhores páginas para contar o total real (padrão 0)
  *   --min-anuncios <n>   mínimo de anúncios para entrar no relatório (padrão 3)
+ *   --quente-min <n>     anúncios no ar para poder ser QUENTE (padrão 20)
+ *   --morna-min <n>      anúncios no ar para ser MORNA (padrão 8)
  *   --out <pasta>        pasta de saída (padrão minerador/mineracoes/<data>-<termo>)
  *   --headful            abre o navegador visível (útil se pedir login/captcha)
  *   --storage <arquivo>  storageState do Playwright (sessão logada do Facebook, opcional)
@@ -69,7 +71,7 @@ const PALAVRAS_INFOPRODUTO = [
 // ---------------------------------------------------------------- utilitários
 
 function parseArgs(argv) {
-  const a = { q: [], pais: 'BR', scrolls: 20, aprofundar: 0, minAnuncios: 3, headful: false };
+  const a = { q: [], pais: 'BR', scrolls: 20, aprofundar: 0, minAnuncios: 3, headful: false, quenteMin: 20, mornaMin: 8 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => argv[++i];
@@ -81,6 +83,8 @@ function parseArgs(argv) {
       case '--scrolls': a.scrolls = parseInt(v(), 10); break;
       case '--aprofundar': a.aprofundar = parseInt(v(), 10); break;
       case '--min-anuncios': a.minAnuncios = parseInt(v(), 10); break;
+      case '--quente-min': a.quenteMin = parseInt(v(), 10); break;
+      case '--morna-min': a.mornaMin = parseInt(v(), 10); break;
       case '--out': a.out = v(); break;
       case '--headful': a.headful = true; break;
       case '--storage': a.storage = v(); break;
@@ -222,7 +226,30 @@ function normalizar(ad, termo) {
 
 // ---------------------------------------------------------------- agregação e score
 
-function agregar(anuncios, pais = 'BR') {
+const OPCOES_TEMPERATURA = { quenteMin: 20, mornaMin: 8 };
+
+/**
+ * Temperatura = momento da oferta AGORA (diferente do score, que mede o tamanho da escala).
+ *  QUENTE: muitos anúncios no ar E criativos novos entrando — estão colocando dinheiro agora.
+ *  MORNA : volume bom mas sem criativos novos (estável/esfriando), ou poucos anúncios ganhando ritmo.
+ *  FRIA  : poucos anúncios e sem movimento.
+ */
+function temperaturaDe(o, opts = OPCOES_TEMPERATURA) {
+  const ritmo = o.novos_7d >= 3 || (o.anuncios_unicos > 0 && o.novos_7d / o.anuncios_unicos >= 0.15);
+  if (o.anuncios_no_ar >= opts.quenteMin && ritmo)
+    return { temperatura: 'QUENTE', motivo: `${o.anuncios_no_ar} anúncios no ar e ${o.novos_7d} criativos novos em 7 dias — escalando agora` };
+  if (o.anuncios_no_ar >= opts.quenteMin)
+    return { temperatura: 'MORNA', motivo: `${o.anuncios_no_ar} anúncios no ar, mas ${o.novos_7d === 0 ? 'nenhum criativo novo' : `só ${o.novos_7d} criativo(s) novo(s)`} em 7 dias — estável ou esfriando` };
+  if (o.anuncios_no_ar >= opts.mornaMin)
+    return { temperatura: 'MORNA', motivo: `${o.anuncios_no_ar} anúncios no ar${ritmo ? `, ganhando criativos (${o.novos_7d} novos em 7 dias) — pode esquentar` : ' — volume médio, sem aceleração'}` };
+  return { temperatura: 'FRIA', motivo: `só ${o.anuncios_no_ar} anúncio(s) no ar${ritmo ? ' (começando a testar)' : ''}` };
+}
+
+const ICONE_TEMP = { QUENTE: '🔥 QUENTE', MORNA: '🌤️ MORNA', FRIA: '❄️ FRIA' };
+
+function agregar(anuncios, pais = 'BR', opts = {}) {
+  const optsTemp = { ...OPCOES_TEMPERATURA, ...opts };
+  const completas = opts.paginasCompletas || new Set();
   const porPagina = new Map();
   for (const a of anuncios) {
     const k = a.page_id || a.page_name;
@@ -256,13 +283,16 @@ function agregar(anuncios, pais = 'BR') {
     const score = Math.round(sVolume + sLongevidade + sRitmo + sDuplicacao + sInfo);
 
     ofertas.push({
+      rank: null,
+      temperatura: null,
+      anuncios_no_ar: totalVariacoes,
+      contagem: null,
       page_id: lista[0].page_id,
       page_name: lista[0].page_name,
       page_likes: lista[0].page_likes,
       score,
       status: statusDe(score),
       anuncios_unicos: base.length,
-      anuncios_total: totalVariacoes,
       mais_antigo_dias: maisAntigo,
       novos_7d: novos7d,
       dominio_principal: domPrincipal,
@@ -281,7 +311,7 @@ function agregar(anuncios, pais = 'BR') {
       biblioteca: a_paginaUrl(lista[0].page_id, pais),
     });
   }
-  ofertas.sort((a, b) => b.score - a.score || b.anuncios_total - a.anuncios_total);
+  ofertas.sort((a, b) => b.score - a.score || b.anuncios_no_ar - a.anuncios_no_ar);
 
   // mesma oferta rodando em várias páginas (multi-BM / multi-perfil) => sinal forte
   const IGNORAR = ['facebook.com', 'instagram.com', 'wa.me', 'api.whatsapp.com', 'm.me', 'chat.whatsapp.com', 'youtube.com', 'linktr.ee'];
@@ -289,14 +319,14 @@ function agregar(anuncios, pais = 'BR') {
   for (const o of ofertas) {
     for (const d of Object.keys(o.destinos)) {
       if (IGNORAR.includes(d)) continue;
-      (porDestino[d] = porDestino[d] || { destino: d, paginas: [], anuncios_total: 0 });
+      (porDestino[d] = porDestino[d] || { destino: d, paginas: [], anuncios_no_ar: 0 });
       porDestino[d].paginas.push(o.page_name);
-      porDestino[d].anuncios_total += o.anuncios_total;
+      porDestino[d].anuncios_no_ar += o.anuncios_no_ar;
     }
   }
   const multiPagina = Object.values(porDestino)
     .filter(d => d.paginas.length > 1)
-    .sort((a, b) => b.anuncios_total - a.anuncios_total);
+    .sort((a, b) => b.anuncios_no_ar - a.anuncios_no_ar);
   const destinosMulti = new Set(multiPagina.map(d => d.destino));
   for (const o of ofertas) {
     if (Object.keys(o.destinos).some(d => destinosMulti.has(d))) {
@@ -305,7 +335,15 @@ function agregar(anuncios, pais = 'BR') {
       o.status = statusDe(o.score);
     }
   }
-  ofertas.sort((a, b) => b.score - a.score || b.anuncios_total - a.anuncios_total);
+  // ranking por ESCALA (score); empate → mais anúncios no ar
+  ofertas.sort((a, b) => b.score - a.score || b.anuncios_no_ar - a.anuncios_no_ar);
+  ofertas.forEach((o, i) => {
+    o.rank = i + 1;
+    o.contagem = completas.has(o.page_id) ? 'completa' : 'parcial';
+    const t = temperaturaDe(o, optsTemp);
+    o.temperatura = t.temperatura;
+    o.motivo_temperatura = t.motivo;
+  });
 
   return { ofertas, multiPagina };
 }
@@ -331,34 +369,42 @@ function csvEsc(v) {
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+const fmtNoAr = o => `${o.anuncios_no_ar}${o.contagem === 'parcial' ? '+' : ''}`;
+
 function salvar(out, { anuncios, ofertas, multiPagina, termos, minAnuncios, pais, avisos }) {
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'anuncios-brutos.json'), JSON.stringify(anuncios, null, 2));
   fs.writeFileSync(path.join(out, 'ofertas.json'), JSON.stringify({ gerado_em: new Date().toISOString(), pais, termos, ofertas, multiPagina }, null, 2));
 
-  const cols = ['score', 'status', 'page_name', 'anuncios_total', 'anuncios_unicos', 'mais_antigo_dias', 'novos_7d', 'dominio_principal', 'checkouts', 'precos', 'infoproduto', 'biblioteca'];
+  const cols = ['rank', 'page_name', 'anuncios_no_ar', 'contagem', 'temperatura', 'motivo_temperatura', 'score', 'status', 'anuncios_unicos', 'mais_antigo_dias', 'novos_7d', 'dominio_principal', 'checkouts', 'precos', 'infoproduto', 'biblioteca'];
   const linhas = [cols.join(',')].concat(ofertas.map(o => cols.map(c => {
     const v = o[c];
     return csvEsc(Array.isArray(v) ? v.join(' | ') : (v && typeof v === 'object') ? Object.keys(v).join(' | ') : v);
   }).join(',')));
   fs.writeFileSync(path.join(out, 'ofertas.csv'), '﻿' + linhas.join('\n'));
 
-  const filtradas = ofertas.filter(o => o.anuncios_total >= minAnuncios);
+  const filtradas = ofertas.filter(o => o.anuncios_no_ar >= minAnuncios);
+  const nTemp = t => filtradas.filter(o => o.temperatura === t).length;
   let md = `# Mineração — ${termos.join(', ') || 'página'}\n\n`;
-  md += `- Data: ${hoje()} · País: ${pais}\n- Anúncios coletados: ${anuncios.length} · Anunciantes: ${ofertas.length} · No relatório (≥ ${minAnuncios} anúncios): ${filtradas.length}\n`;
+  md += `- Data: ${hoje()} · País: ${pais}\n- Anúncios coletados: ${anuncios.length} · Anunciantes: ${ofertas.length} · No ranking (≥ ${minAnuncios} anúncios no ar): ${filtradas.length}\n`;
+  md += `- **${ICONE_TEMP.QUENTE}: ${nTemp('QUENTE')} · ${ICONE_TEMP.MORNA}: ${nTemp('MORNA')} · ${ICONE_TEMP.FRIA}: ${nTemp('FRIA')}**\n`;
   if (avisos.length) md += `\n> ⚠️ ${avisos.join('\n> ⚠️ ')}\n`;
-  md += `\n## Ranking\n\n| # | Score | Status | Anunciante | Anúncios (únicos) | + antigo | Novos 7d | Domínio | Checkout | Preços | Biblioteca |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
-  filtradas.slice(0, 40).forEach((o, i) => {
-    md += `| ${i + 1} | ${o.score} | ${o.status} | ${o.page_name.replace(/\|/g, '/')}${o.multi_pagina ? ' 🔁' : ''} | ${o.anuncios_total} (${o.anuncios_unicos}) | ${o.mais_antigo_dias}d | ${o.novos_7d} | ${o.dominio_principal || '-'} | ${Object.keys(o.checkouts).join(', ') || '-'} | ${o.precos.slice(0, 3).join(' ') || '-'} | ${o.biblioteca ? `[abrir](${o.biblioteca})` : '-'} |\n`;
+  md += `\n## Ranking por escala\n\n| Rank | Oferta (página) | Anúncios no ar | Temperatura | Escala | Rodando há | Novos 7d | Destino | Checkout | Preço | Biblioteca |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
+  filtradas.slice(0, 40).forEach(o => {
+    md += `| ${o.rank}º | ${o.page_name.replace(/\|/g, '/')}${o.multi_pagina ? ' 🔁' : ''} | **${fmtNoAr(o)}** | ${ICONE_TEMP[o.temperatura]} | ${o.score} · ${o.status} | ${o.mais_antigo_dias}d | ${o.novos_7d} | ${o.dominio_principal || '-'} | ${Object.keys(o.checkouts).join(', ') || '-'} | ${o.precos.slice(0, 3).join(' ') || '-'} | ${o.biblioteca ? `[abrir](${o.biblioteca})` : '-'} |\n`;
   });
+  md += `\n**Legenda** — *Rank/Escala*: score 0–100 (volume de anúncios, tempo rodando, duplicação, criativos novos, várias páginas). `;
+  md += `*Anúncios no ar*: anúncios ativos contando duplicações; "+" = contagem parcial (só os que apareceram na busca — rode com \`--aprofundar\` para o total real). `;
+  md += `*Temperatura*: 🔥 muitos anúncios + criativos novos entrando agora · 🌤️ volume bom sem aceleração, ou pequena ganhando ritmo · ❄️ pouco movimento. 🔁 = mesma oferta em várias páginas.\n`;
   if (multiPagina.length) {
     md += `\n## Mesmo destino em várias páginas (sinal forte de escala)\n\n`;
-    for (const d of multiPagina.slice(0, 15)) md += `- **${d.destino}** — ${d.anuncios_total} anúncios em ${d.paginas.length} páginas: ${d.paginas.slice(0, 6).join(', ')}\n`;
+    for (const d of multiPagina.slice(0, 15)) md += `- **${d.destino}** — ${d.anuncios_no_ar} anúncios em ${d.paginas.length} páginas: ${d.paginas.slice(0, 6).join(', ')}\n`;
   }
   md += `\n## Detalhe das 10 melhores\n`;
   for (const o of filtradas.slice(0, 10)) {
-    md += `\n### ${o.page_name} — score ${o.score} (${o.status})\n`;
-    md += `- Anúncios ativos: ${o.anuncios_total} (${o.anuncios_unicos} únicos) · mais antigo: ${o.mais_antigo_dias} dias · novos nos últimos 7 dias: ${o.novos_7d}\n`;
+    md += `\n### ${o.rank}º ${o.page_name} — ${ICONE_TEMP[o.temperatura]} · score ${o.score} (${o.status})\n`;
+    md += `- Temperatura: ${o.motivo_temperatura}\n`;
+    md += `- Anúncios no ar: ${fmtNoAr(o)} (${o.anuncios_unicos} únicos, contagem ${o.contagem}) · mais antigo: ${o.mais_antigo_dias} dias · novos nos últimos 7 dias: ${o.novos_7d}\n`;
     md += `- Destinos: ${Object.entries(o.dominios).map(([d, n]) => `${d} (${n})`).join(', ') || '-'}\n`;
     md += `- Formatos: ${Object.entries(o.formatos).map(([d, n]) => `${d} (${n})`).join(', ') || '-'} · Infoproduto: ${o.infoproduto}\n`;
     for (const e of o.exemplos.slice(0, 3)) {
@@ -430,6 +476,7 @@ async function main() {
   const out = a.out || path.join('minerador', 'mineracoes', `${hoje()}-${slug(a.pageId ? 'pagina-' + a.pageId : termos.join('-'))}`);
   const avisos = [];
   let anuncios = [];
+  const paginasCompletas = new Set(a.pageId ? [String(a.pageId)] : []);
 
   if (a.fromJson) {
     anuncios = JSON.parse(fs.readFileSync(a.fromJson, 'utf8'));
@@ -467,20 +514,37 @@ async function main() {
         log(`→ aprofundando "${o.page_name}" (${o.page_id})`);
         const r = await minerarUrl(context, `${base}&view_all_page_id=${o.page_id}&search_type=page`, `page:${o.page_name}`, Math.max(5, Math.round(a.scrolls / 2)), log);
         anuncios.push(...r.anuncios);
-        if (r.aviso) avisos.push(r.aviso);
+        if (r.aviso) avisos.push(r.aviso); else paginasCompletas.add(o.page_id);
       }
     }
     await browser.close();
   }
 
   anuncios = dedupe(anuncios);
-  const { ofertas, multiPagina } = agregar(anuncios, a.pais);
+  const { ofertas, multiPagina } = agregar(anuncios, a.pais, { paginasCompletas, quenteMin: a.quenteMin, mornaMin: a.mornaMin });
   const rel = salvar(out, { anuncios, ofertas, multiPagina, termos, minAnuncios: a.minAnuncios, pais: a.pais, avisos });
 
   console.log(JSON.stringify({
     pasta: out, relatorio: rel, anuncios: anuncios.length, anunciantes: ofertas.length, avisos,
-    top: ofertas.slice(0, 10).map(o => ({ score: o.score, status: o.status, pagina: o.page_name, anuncios: o.anuncios_total, mais_antigo_dias: o.mais_antigo_dias, dominio: o.dominio_principal, checkout: Object.keys(o.checkouts)[0] || null })),
+    resumo: { quentes: ofertas.filter(o => o.temperatura === 'QUENTE').length, mornas: ofertas.filter(o => o.temperatura === 'MORNA').length, frias: ofertas.filter(o => o.temperatura === 'FRIA').length },
+    ranking: ofertas.filter(o => o.anuncios_no_ar >= a.minAnuncios).slice(0, 15).map(o => ({
+      rank: o.rank, pagina: o.page_name, anuncios_no_ar: o.anuncios_no_ar, contagem: o.contagem, temperatura: o.temperatura,
+      motivo: o.motivo_temperatura, score: o.score, escala: o.status, rodando_ha_dias: o.mais_antigo_dias, novos_7d: o.novos_7d,
+      dominio: o.dominio_principal, checkout: Object.keys(o.checkouts)[0] || null, preco: o.precos[0] || null, biblioteca: o.biblioteca,
+    })),
   }, null, 2));
+  imprimirRanking(ofertas.filter(o => o.anuncios_no_ar >= a.minAnuncios).slice(0, 15));
+}
+
+/** Ranking legível no terminal (stderr, para não misturar com o JSON do stdout). */
+function imprimirRanking(lista) {
+  const pad = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s + ' '.repeat(n - s.length); };
+  const linha = '─'.repeat(92);
+  console.error(`\n${linha}\n ${pad('RANK', 5)}${pad('OFERTA', 30)}${pad('NO AR', 8)}${pad('TEMPERATURA', 14)}${pad('ESCALA', 16)}${pad('RODANDO', 9)}NOVOS 7d\n${linha}`);
+  for (const o of lista) {
+    console.error(` ${pad(o.rank + 'º', 5)}${pad(o.page_name, 30)}${pad(fmtNoAr(o), 8)}${pad(ICONE_TEMP[o.temperatura], 14)}${pad(`${o.score} ${o.status}`, 16)}${pad(o.mais_antigo_dias + 'd', 9)}${o.novos_7d}`);
+  }
+  console.error(`${linha}\n "+" = contagem parcial (use --aprofundar para o total real)\n`);
 }
 
 function dedupe(lista) {
@@ -494,7 +558,7 @@ function dedupe(lista) {
   return [...m.values()];
 }
 
-module.exports = { chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
+module.exports = { temperaturaDe, chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
 
 if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });

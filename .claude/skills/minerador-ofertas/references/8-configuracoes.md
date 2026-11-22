@@ -13,6 +13,7 @@ Exiba as configurações atuais agrupadas e numeradas:
               [g] Nichos a evitar: -      [h] Termos extras: -
               [i] Rolagens/busca: 20      [j] Aprofundar top: 5
               [k] Mín. anúncios: 5        [l] Score mínimo: 50
+              [x] Quente a partir de: 20 anúncios no ar   [y] Morna a partir de: 8
  OFERTA       [m] Ticket: low (R$ 19,90–47)  [n] Formatos: ebook, guia pdf, mini curso
               [o] Order bump: sim         [p] Upsell: sim
  FINANCEIRO   [q] Taxa plataforma: 8,99% + R$ 2,49   [r] Imposto: 6%

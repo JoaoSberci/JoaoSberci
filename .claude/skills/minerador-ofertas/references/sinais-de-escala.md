@@ -27,6 +27,23 @@ a combinação, sim.
 
 Faixas: **70+ ESCALADA · 50–69 EM ESCALA · 30–49 EM TESTE · <30 FRACA**.
 
+## Temperatura (🔥 quente · 🌤️ morna · ❄️ fria)
+
+O score mede **o tamanho da escala**; a temperatura mede **o momento agora** — se o
+anunciante está colocando mais dinheiro e criativos nesta semana.
+
+| Temperatura | Regra (padrão, ajustável) |
+|---|---|
+| 🔥 **QUENTE** | ≥ 20 anúncios no ar **e** ritmo (≥ 3 criativos novos em 7 dias, ou ≥ 15% dos criativos com menos de 7 dias) |
+| 🌤️ **MORNA** | ≥ 20 anúncios no ar sem ritmo (estável/esfriando) **ou** 8–19 anúncios no ar (com ou sem ritmo) |
+| ❄️ **FRIA** | menos de 8 anúncios no ar |
+
+Os limites vêm de `--quente-min` e `--morna-min` (ou `config.json → mineracao`). Nichos
+menores podem usar limites mais baixos (ex.: 12/5).
+
+**Anúncios no ar** = anúncios ativos somando as duplicações ("N anúncios usam esse
+criativo"). Quando a página não foi aprofundada, o número é um mínimo e aparece com `+`.
+
 ## Armadilhas
 
 - **Busca por termo subconta**: só aparecem anúncios que contêm o termo. Use `--aprofundar`

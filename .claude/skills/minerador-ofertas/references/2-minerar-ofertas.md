@@ -25,8 +25,10 @@ Combinações tipo `"receitas fit" ebook` costumam render mais que termo solto.
 ```bash
 NODE_PATH=minerador/node_modules node "$SKILL/scripts/minerar_ads.js" \
   --q "receitas fit ebook" --q "marmita fit" --q "cardápio emagrecer" \
-  --scrolls 20 --aprofundar 5 --min-anuncios 5
+  --scrolls 20 --aprofundar 5 --min-anuncios 5 --quente-min 20 --morna-min 8
 ```
+- `--quente-min` / `--morna-min`: anúncios no ar necessários para QUENTE/MORNA — use os
+  valores de `config.json → mineracao` (`quente_min_anuncios`, `morna_min_anuncios`).
 - `--aprofundar N` abre a página dos N melhores anunciantes para contar o total real de
   anúncios (a busca por termo só mostra os que contêm o termo). Use 3–5; cada um custa ~30 s.
 - Muitos termos? Salve em `minerador/termos.txt` e use `--termos minerador/termos.txt`.
@@ -60,12 +62,37 @@ O score do script é um primeiro filtro. Depois dele, aplique julgamento:
    ```
    Isso traz preço, checkout, se tem VSL/quiz, bônus, garantia e o texto completo.
 
-## Passo 4 — Entregar o ranking
+## Passo 4 — Entregar o ranking (SEMPRE neste formato)
 
-Responda com uma tabela curta (máx. 10 linhas) + comentário de 1 linha por oferta:
+Depois de toda mineração, a resposta ao usuário **começa** com o resumo de temperatura e
+o ranking por escala. Use os campos `rank`, `anuncios_no_ar`, `contagem`, `temperatura`,
+`motivo_temperatura` e `score` do `ofertas.json` (ou do bloco `ranking` do stdout) — não
+recalcule nem invente. Se você descartou ofertas no Passo 3, renumere o rank sem elas.
 
-| # | Oferta (página) | Score | Anúncios | Rodando há | Ticket | Funil | Por que vale olhar |
-|---|---|---|---|---|---|---|---|
+```
+🔥 3 quentes · 🌤️ 5 mornas · ❄️ 12 frias   (termos: receitas fit, marmita fit)
+```
+
+| Rank | Oferta (página) | Anúncios no ar | Temperatura | Escala | Rodando há | Novos 7d | Ticket | Funil |
+|---|---|---|---|---|---|---|---|---|
+| 1º | Receitas da Ju 🔁 | **142** | 🔥 QUENTE | 88 · ESCALADA | 74d | 12 | R$ 27 (Kiwify) | LP curta |
+| 2º | ... | **60+** | 🌤️ MORNA | ... | ... | ... | ... | ... |
+
+Regras da tabela:
+- **Ordem = escala** (score do maior para o menor). A temperatura é uma coluna, não muda a ordem.
+- **Anúncios no ar** em negrito. Com `+` (ex.: `60+`) quando `contagem = parcial`: é o
+  mínimo visto na busca; o total real só vem com `--aprofundar` ou `--page-id`.
+- Embaixo da tabela, 1 linha por oferta do top 5 com o `motivo_temperatura` e por que
+  vale (ou não) modelar.
+- Máximo 10–15 linhas; o resto fica no `relatorio.md`.
+
+Como ler a combinação escala × temperatura:
+- **Escala alta + 🔥 QUENTE** → oferta validada e acelerando: prioridade máxima para modelar.
+- **Escala alta + 🌤️ MORNA** → validada mas estabilizou/esfriando: ainda vende, porém
+  confira se não está saturando (minere de novo em 7 dias).
+- **Escala baixa + 🌤️ MORNA com novos criativos** → oferta nova ganhando tração: entrar
+  cedo, mas com cautela.
+- **❄️ FRIA** → só serve como referência de ângulo/criativo.
 
 Depois:
 - **Top 3 recomendado** para modelar, com o motivo (escala + adequação ao perfil/ticket do config).

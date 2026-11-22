@@ -75,6 +75,21 @@ ainda rodando, criativos novos nos últimos 7 dias, duplicação do mesmo criati
 mesma oferta em várias páginas e cara de infoproduto (checkout Kiwify/Hotmart/etc.).
 Detalhes em `.claude/skills/minerador-ofertas/references/sinais-de-escala.md`.
 
+Depois de minerar, o resultado sai **ranqueado por escala**, com **anúncios no ar** e
+**temperatura** de cada oferta:
+
+```
+ RANK OFERTA                        NO AR   TEMPERATURA   ESCALA          RODANDO  NOVOS 7d
+ 1º   Receitas da Ju                142     🔥 QUENTE     88 ESCALADA     74d      12
+ 2º   Método Seca 21                25+     🌤️ MORNA     55 EM ESCALA    64d      0
+ 3º   Crochê Fácil                  12+     🌤️ MORNA     34 EM TESTE     15d      3
+```
+
+- 🔥 **Quente**: muitos anúncios no ar + criativos novos entrando nesta semana (escalando agora).
+- 🌤️ **Morna**: volume bom mas parado (estável/esfriando), ou oferta menor ganhando ritmo.
+- ❄️ **Fria**: pouco movimento.
+- `+` no número = contagem parcial da busca; `--aprofundar N` conta o total real das N melhores.
+
 ## Estrutura
 
 ```

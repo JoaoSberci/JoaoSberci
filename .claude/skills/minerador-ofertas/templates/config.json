@@ -16,7 +16,9 @@
     "scrolls_por_busca": 20,
     "aprofundar_top": 5,
     "min_anuncios_relatorio": 5,
-    "score_minimo_escalada": 50
+    "score_minimo_escalada": 50,
+    "quente_min_anuncios": 20,
+    "morna_min_anuncios": 8
   },
   "oferta": {
     "tipo_ticket": "low",
