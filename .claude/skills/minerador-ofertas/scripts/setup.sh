@@ -21,6 +21,8 @@ if command -v node >/dev/null 2>&1; then
   NV=$(node -v | sed 's/v//; s/\..*//')
   [ "$NV" -ge 18 ] && ok "Node $(node -v)" || falha "Node $(node -v) — precisa 18+"
 else falha "Node.js (https://nodejs.org — versão 18 ou superior)"; fi
+command -v ffmpeg >/dev/null 2>&1 && ok "ffmpeg (quadros dos vídeos)" || aviso "ffmpeg (opcional: para ver os vídeos vencedores quadro a quadro — https://ffmpeg.org)"
+command -v whisper >/dev/null 2>&1 && ok "whisper (transcrição dos vídeos)" || aviso "whisper (opcional: pip install openai-whisper, para transcrever os vídeos)"
 command -v python3 >/dev/null 2>&1 && ok "Python $(python3 --version 2>&1 | cut -d' ' -f2)" || aviso "Python 3 (só para a calculadora de funil)"
 
 PW=0

@@ -35,7 +35,8 @@ NODE_PATH=minerador/node_modules node "$SKILL/scripts/espionar_oferta.js" --rank
 O script:
 1. coleta **todos** os anúncios ativos da página (contagem completa de anúncios no ar,
    temperatura atualizada);
-2. baixa as miniaturas dos 12 criativos vencedores (mais duplicados e mais antigos);
+2. baixa as miniaturas dos 12 criativos vencedores (mais duplicados e mais antigos) e
+   fatia os 4 principais vídeos em quadros: gancho de 0–3 s e corpo (requer ffmpeg);
 3. abre as páginas de destino mais usadas nos anúncios, em **desktop e celular**
    (print de página inteira + texto completo + preço, checkout, VSL, quiz, bônus, garantia, pixels);
 4. **segue o funil** clicando no CTA até o checkout (até `--etapas` passos);
@@ -52,7 +53,8 @@ páginas, ou peça ao usuário prints e o link da página.
 Não analise só pelo texto. **Abra e olhe** (com a ferramenta de leitura de imagem):
 1. print **mobile** de cada etapa do funil (é o que 80%+ do tráfego vê);
 2. print desktop da página principal;
-3. as miniaturas dos criativos em `referencia/criativos/` (pelo menos as 6 primeiras);
+3. as miniaturas dos criativos em `referencia/criativos/` (pelo menos as 6 primeiras) e os
+   mosaicos `videos/*/gancho.jpg` e `corpo.jpg` (é assim que você "assiste" aos vídeos);
 4. o texto completo (`.txt`) da página principal, inteiro.
 
 Se houver VSL, você não consegue assistir: anote o player, a duração aparente e peça ao
@@ -165,8 +167,16 @@ Seja honesto: se a referência for muito forte em algo, diga e compense em outro
 📊 Scorecard: referência 6,1/10 → nossa oferta (alvo) 8,4/10
 💡 Big Idea: "<...>"  ·  Preço: $37 + bump $17 + upsell $97  ·  CPA máx.: $31,80
 📁 Arquivos: referencia/dossie.md · 01-analise.md · 02-produto.md · 03-funil.md · pagina/index.html
-➡️  Próximos: [4] entregável em inglês · [6] criativos em inglês · [7] Meta Ads EUA
+🖼️ Criativos: 12 PNGs prontos + 8 roteiros (modelados dos vencedores da referência)
+➡️  Próximos: [4] entregável em inglês · [7] Meta Ads EUA
 ```
+
+## Passo 9 — Criativos da oferta (em inglês)
+
+Na sequência, siga `6-gerar-criativos.md` no **Modo A**: o dossiê já tem os criativos
+vencedores da referência (miniaturas e mosaicos dos vídeos). Decodifique-os, crie os
+criativos modelados em inglês para a nossa oferta, renderize os estáticos (4:5 e 9:16)
+com `gerar_criativos.js` e escreva roteiros e copies. Mostre os PNGs ao usuário.
 
 Nas opções [4], [6] e [7] seguintes, use o `mercado_destino: "US"`: entregável e criativos
 em inglês americano, campanhas com as regras de `mercado-eua.md` §6.

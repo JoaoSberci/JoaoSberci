@@ -1,6 +1,6 @@
 ---
 name: minerador-ofertas
-description: Minerador de ofertas escaladas de infoproduto (low ticket, médio e high ticket) no mercado brasileiro. Use quando o usuário quiser minerar/espionar ofertas na Biblioteca de Anúncios da Meta, achar produtos digitais que estão escalando, entrar/espionar uma oferta concorrente e criar uma versão melhor para os EUA (funil e página de vendas em inglês), definir um produto para vender, criar o entregável (ebook, curso, guia), modelar funil de vendas, gerar criativos ou estruturar campanhas de Meta Ads. Gatilhos - "minerar ofertas", "oferta escalada", "infoproduto", "low ticket", "biblioteca de anúncios", "modelar oferta", "espionar oferta", "oferta para os EUA", "mercado americano", "/minerador-ofertas".
+description: Minerador de ofertas escaladas de infoproduto (low ticket, médio e high ticket) no mercado brasileiro. Use quando o usuário quiser minerar/espionar ofertas na Biblioteca de Anúncios da Meta, achar produtos digitais que estão escalando, entrar/espionar uma oferta concorrente e criar uma versão melhor para os EUA (funil e página de vendas em inglês), definir um produto para vender, criar o entregável (ebook, curso, guia), modelar funil de vendas, gerar criativos (modelados dos criativos vencedores da oferta escolhida, com imagens PNG prontas) ou estruturar campanhas de Meta Ads. Gatilhos - "minerar ofertas", "oferta escalada", "infoproduto", "low ticket", "biblioteca de anúncios", "modelar oferta", "espionar oferta", "oferta para os EUA", "mercado americano", "/minerador-ofertas".
 argument-hint: "[número da opção 1-9] [termos, rank ou link]"
 ---
 
@@ -25,7 +25,7 @@ Ao ser invocada sem argumento (ou quando o usuário pedir "menu"), mostre exatam
  [3] Analisar & Definir produto
  [4] Gerar entregável
  [5] Modelar funil
- [6] Gerar criativos
+ [6] Gerar criativos (a partir da oferta escolhida)
  [7] Meta Ads
  [8] Configurações
  [9] Espionar oferta & criar melhor (EUA)
@@ -51,7 +51,7 @@ Cada opção tem um playbook detalhado. **Leia o arquivo correspondente antes de
 | 3 | `references/3-analisar-produto.md` | oferta escolhida | `projetos/<slug>/01-analise.md`, `02-produto.md` |
 | 4 | `references/4-gerar-entregavel.md` | `02-produto.md` | `projetos/<slug>/entregavel/*.pdf` |
 | 5 | `references/5-modelar-funil.md` | produto + análise | `projetos/<slug>/03-funil.md`, `pagina/` |
-| 6 | `references/6-gerar-criativos.md` | produto + funil | `projetos/<slug>/04-criativos.md` |
+| 6 | `references/6-gerar-criativos.md` | criativos vencedores da oferta escolhida (rank/link) + nosso produto | `projetos/<slug>/04-criativos.md`, `criativos/png/*.png` (estáticos prontos), roteiros |
 | 7 | `references/7-meta-ads.md` | tudo acima | `projetos/<slug>/05-meta-ads.md` |
 | 8 | `references/8-configuracoes.md` | — | `minerador/config.json` |
 | 9 | `references/9-espionar-e-superar.md` | rank da mineração ou link | `projetos/<slug>/referencia/dossie.md`, `01-analise.md` (scorecard), `02-produto.md`, `03-funil.md`, `pagina/*.html` (inglês) |

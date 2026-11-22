@@ -9,7 +9,9 @@ Biblioteca de Anúncios da Meta e levar a oferta do zero até a campanha rodando
  [3] Analisar & Definir produto → engenharia reversa da oferta + seu produto diferenciado
  [4] Gerar entregável           → ebook/guia/curso escrito e diagramado em PDF
  [5] Modelar funil              → página de vendas, bump, upsell e números (CPA/ROAS)
- [6] Gerar criativos            → ângulos, ganchos, roteiros, estáticos e copies
+ [6] Gerar criativos            → a partir da oferta escolhida: decodifica os criativos
+                                  vencedores (imagens + vídeos fatiados) e gera criativos
+                                  originais modelados — PNGs prontos, roteiros e copies
  [7] Meta Ads                   → estrutura de campanha, regras de corte/escala, diagnóstico
  [8] Configurações              → nichos, ticket, taxas, marca, projetos
  [9] Espionar oferta & criar melhor (EUA)
@@ -58,6 +60,7 @@ cp -r .claude/skills/minerador-ofertas ~/.claude/skills/
   bash .claude/skills/minerador-ofertas/scripts/setup.sh --instalar
   ```
 - Python 3 (só para a calculadora de funil)
+- ffmpeg (opcional, para ver os vídeos vencedores quadro a quadro) e whisper (opcional, transcrição)
 
 > A mineração abre `facebook.com/ads/library` num navegador. Rode no seu computador:
 > ambientes em nuvem com rede restrita normalmente bloqueiam o Facebook. Se a Meta
@@ -90,6 +93,17 @@ python3 .claude/skills/minerador-ofertas/scripts/calc_funil.py --preco 27 --bump
 node .claude/skills/minerador-ofertas/scripts/gerar_pdf.js minerador/projetos/meu-produto/entregavel/ebook.html
 ```
 
+### Opção 6 — criativos a partir da oferta escolhida
+
+```bash
+# coleta só os criativos da oferta 1º do ranking (miniaturas + vídeos fatiados)
+node .claude/skills/minerador-ofertas/scripts/espionar_oferta.js --rank 1 --max-destinos 0 --videos 6
+
+# renderiza os estáticos descritos em specs.json (4:5, 9:16, 1:1)
+node .claude/skills/minerador-ofertas/scripts/gerar_criativos.js minerador/projetos/<slug>/criativos/specs.json
+```
+Layouts: `bold`, `notes`, `post`, `lista`, `oferta`, `comparacao`, `imagem`, `depoimento`.
+
 ## Como a escala é medida
 
 A Biblioteca de Anúncios não mostra gasto de anúncios comerciais no Brasil, então o
@@ -119,7 +133,8 @@ Depois de minerar, o resultado sai **ranqueado por escala**, com **anúncios no 
 .claude/skills/minerador-ofertas/
 ├── SKILL.md                 # menu e roteamento
 ├── references/              # playbook de cada opção + nichos, sinais de escala, compliance
-├── scripts/                 # minerar_ads.js, espionar_oferta.js, analisar_lp.js, gerar_pdf.js, calc_funil.py, setup.sh
+├── scripts/                 # minerar_ads.js, espionar_oferta.js, gerar_criativos.js, video_frames.js,
+│                            # analisar_lp.js, gerar_pdf.js, calc_funil.py, setup.sh
 └── templates/               # config.json, ebook.html, pagina-vendas.html, sales-page-us.html, upsell-us.html
 ```
 

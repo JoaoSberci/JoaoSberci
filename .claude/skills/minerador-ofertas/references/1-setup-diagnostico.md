@@ -9,7 +9,7 @@ Rode:
 ```bash
 bash "$SKILL/scripts/setup.sh"
 ```
-Ele verifica Node 18+, Python 3, Playwright, acesso a `facebook.com` e cria
+Ele verifica Node 18+, Python 3, Playwright, ffmpeg (para fatiar vídeos dos criativos), acesso a `facebook.com` e cria
 `minerador/{config.json,mineracoes,projetos,paginas}`.
 
 - Faltou Playwright → ofereça `bash "$SKILL/scripts/setup.sh" --instalar` (instala em

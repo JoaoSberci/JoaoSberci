@@ -26,6 +26,7 @@
  *   --max-destinos <n>   quantas páginas de destino analisar (padrão 3)
  *   --etapas <n>         quantas etapas seguir depois da página (padrão 2)
  *   --max-criativos <n>  quantas miniaturas de criativos baixar (padrão 12)
+ *   --videos <n>         quantos vídeos vencedores baixar e fatiar em quadros (padrão 4; requer ffmpeg)
  *   --scrolls <n>        rolagens na página do anunciante (padrão 25)
  *   --sem-anuncios       não abre a Biblioteca (só analisa as URLs)
  *   --headful            navegador visível · --storage <arquivo> sessão logada
@@ -36,9 +37,10 @@ const fs = require('fs');
 const path = require('path');
 const ads = require('./minerar_ads.js');
 const lp = require('./analisar_lp.js');
+const vf = require('./video_frames.js');
 
 function parseArgs(argv) {
-  const a = { urls: [], maxDestinos: 3, etapas: 2, maxCriativos: 12, scrolls: 25 };
+  const a = { urls: [], maxDestinos: 3, etapas: 2, maxCriativos: 12, scrolls: 25, videos: 4 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], v = () => argv[++i];
     switch (k) {
@@ -52,6 +54,7 @@ function parseArgs(argv) {
       case '--max-destinos': a.maxDestinos = parseInt(v(), 10); break;
       case '--etapas': a.etapas = parseInt(v(), 10); break;
       case '--max-criativos': a.maxCriativos = parseInt(v(), 10); break;
+      case '--videos': a.videos = parseInt(v(), 10); break;
       case '--scrolls': a.scrolls = parseInt(v(), 10); break;
       case '--sem-anuncios': a.semAnuncios = true; break;
       case '--headful': a.headful = true; break;
@@ -187,6 +190,22 @@ async function main() {
     }
   }
 
+  // vídeos vencedores: baixa e gera mosaicos do gancho (0–3 s) e do corpo
+  let nv = 0;
+  for (const [idx, c] of topCriativos.entries()) {
+    if (nv >= a.videos || !c.video) continue;
+    nv++;
+    const pastaV = path.join(out, 'criativos', 'videos', `${String(idx + 1).padStart(2, '0')}-${c.id}`);
+    fs.mkdirSync(pastaV, { recursive: true });
+    const mp4 = path.join(pastaV, 'video.mp4');
+    log(`→ vídeo ${nv}/${a.videos}: criativo ${idx + 1} (${c.id})`);
+    if (await baixar(ctxDesk, c.video, mp4)) {
+      const r = vf.processarVideo(mp4, pastaV);
+      if (r.erro) { avisos.push(r.erro); break; }
+      c.frames = { gancho: r.gancho, corpo: r.corpo, transcricao: r.transcricao, duracao_s: r.info.duracao_s, proporcao: r.info.proporcao };
+    }
+  }
+
   // ---- 3. destinos
   const contagem = new Map();
   for (const ad of anuncios) {
@@ -240,7 +259,7 @@ async function main() {
       score: metricas.score, escala: metricas.status, mais_antigo_dias: metricas.mais_antigo_dias, novos_7d: metricas.novos_7d,
       formatos: metricas.formatos, checkouts: metricas.checkouts, precos: metricas.precos,
     } : null,
-    criativos_top: topCriativos.map(c => ({ id: c.id, url: c.url_anuncio, dias: c.dias_rodando, variacoes: c.variacoes, formato: c.formato, cta: c.cta, titulo: c.titulo, texto: c.texto, link: limparLink(c.link), video: c.video, thumb_local: c.thumb_local || null })),
+    criativos_top: topCriativos.map(c => ({ id: c.id, url: c.url_anuncio, dias: c.dias_rodando, variacoes: c.variacoes, formato: c.formato, cta: c.cta, titulo: c.titulo, texto: c.texto, link: limparLink(c.link), video: c.video, thumb_local: c.thumb_local || null, frames: c.frames || null })),
     destinos_anuncios: destinosAds.slice(0, 10),
     funis, avisos,
   };
@@ -274,6 +293,7 @@ async function main() {
     md += `\n## Criativos vencedores (mais duplicados e mais antigos)\n`;
     dossie.criativos_top.forEach((c, k) => {
       md += `\n**${k + 1}. [${c.id}](${c.url})** — ${c.formato || '?'} · ${c.dias ?? '?'} dias · ${c.variacoes}x${c.thumb_local ? ` · imagem: \`${c.thumb_local}\`` : ''}${c.video ? ` · [vídeo](${c.video})` : ''}\n`;
+      if (c.frames) md += `- Vídeo ${c.frames.duracao_s ?? '?'}s ${c.frames.proporcao || ''} · gancho (0–3 s): \`${c.frames.gancho || '-'}\` · corpo: \`${c.frames.corpo || '-'}\`${c.frames.transcricao ? ` · transcrição: \`${c.frames.transcricao}\`` : ''}\n`;
       if (c.titulo) md += `> **${c.titulo}**\n`;
       md += `> ${(c.texto || '').replace(/\n+/g, ' ').slice(0, 500)}\n`;
     });
@@ -283,6 +303,7 @@ async function main() {
   console.log(JSON.stringify({
     projeto: slugProj, pasta: out, dossie: path.join(out, 'dossie.md'), metricas: dossie.metricas,
     criativos: dossie.criativos_top.length, imagens: dossie.criativos_top.filter(c => c.thumb_local).map(c => c.thumb_local),
+    videos: dossie.criativos_top.filter(c => c.frames).map(c => ({ id: c.id, gancho: c.frames.gancho, corpo: c.frames.corpo, transcricao: c.frames.transcricao })),
     funis: funis.map(f => ({ destino: f.destino, etapas: f.etapas.map(e => e.erro ? `ERRO ${e.url}` : `${e.etapa}: ${e.url_final} | ${e.precos.slice(0, 3).join(' ')} | vsl:${e.vsl} quiz:${e.quiz}`), prints: f.etapas.flatMap(e => [e.print, e.print_mobile]).filter(Boolean) })),
     avisos,
   }, null, 2));
