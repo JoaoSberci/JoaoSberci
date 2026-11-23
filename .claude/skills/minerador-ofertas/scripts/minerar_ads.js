@@ -298,7 +298,8 @@ function agregar(anuncios, pais = 'BR', opts = {}) {
     const maisAntigo = dias.length ? Math.max(...dias) : 0;
     const textoTodo = base.map(a => `${a.titulo || ''} ${a.texto}`).join(' ');
     const domPrincipal = Object.keys(doms)[0] || null;
-    const infoHits = pontuarInfoproduto(textoTodo, domPrincipal) + (Object.keys(checkouts).length ? 3 : 0);
+    const marketplace = !!(domPrincipal && /(^|\.)(amazon\.[a-z.]+|audible\.com|goodreads\.com|walmart\.com|target\.com)$/.test(domPrincipal));
+    const infoHits = marketplace ? 0 : pontuarInfoproduto(textoTodo, domPrincipal) + (Object.keys(checkouts).length ? 3 : 0);
 
     // ---- score 0-100
     const sVolume = Math.min(totalVariacoes / 50, 1) * 40;          // quantidade de anúncios ativos
@@ -329,7 +330,7 @@ function agregar(anuncios, pais = 'BR', opts = {}) {
       checkouts,
       formatos,
       precos: [...new Set(base.flatMap(a => a.precos))].slice(0, 8),
-      infoproduto: infoHits >= 3 ? 'sim' : infoHits >= 1 ? 'provável' : 'indefinido',
+      infoproduto: marketplace ? 'não (marketplace/livro)' : infoHits >= 3 ? 'sim' : infoHits >= 1 ? 'provável' : 'indefinido',
       termos: [...new Set(base.map(a => a.termo).filter(Boolean))],
       exemplos: base
         .sort((x, y) => (y.variacoes - x.variacoes) || ((y.dias_rodando || 0) - (x.dias_rodando || 0)))
@@ -345,7 +346,7 @@ function agregar(anuncios, pais = 'BR', opts = {}) {
   const porDestino = {};
   for (const o of ofertas) {
     for (const d of Object.keys(o.destinos)) {
-      if (IGNORAR.includes(d)) continue;
+      if (IGNORAR.includes(d) || /(^|\.)(amazon\.[a-z.]+|audible\.com|goodreads\.com|walmart\.com|target\.com|etsy\.com)$/.test(d)) continue;
       (porDestino[d] = porDestino[d] || { destino: d, paginas: [], anuncios_no_ar: 0 });
       porDestino[d].paginas.push(o.page_name);
       porDestino[d].anuncios_no_ar += o.anuncios_no_ar;
@@ -480,7 +481,8 @@ async function minerarApi(tipo, valor, pais, maxPaginas, termo, log) {
     if (!cursor || agora === antes) break;
   }
   if (!brutos.length && !aviso) aviso = `"${termo}": a API não retornou anúncios ativos para esse termo/país.`;
-  return { anuncios: brutos.map(b => normalizar(b, termo)), aviso };
+  // completo = percorremos todas as páginas (sem cursor restante) e sem erro
+  return { anuncios: brutos.map(b => normalizar(b, termo)), aviso, completo: !aviso && !cursor };
 }
 
 // ---------------------------------------------------------------- navegador
@@ -566,6 +568,7 @@ async function main() {
       const r = await minerarApi(alvo.tipo, alvo.valor, a.pais, pags, alvo.termo, log);
       anuncios.push(...r.anuncios);
       if (r.aviso) { avisos.push(r.aviso); log(`   ⚠️ ${r.aviso}`); }
+      if (a.pageId && !r.completo) paginasCompletas.delete(String(a.pageId));
     }
     if (a.aprofundar > 0 && !a.pageId) {
       const prelim = agregar(dedupe(anuncios), a.pais).ofertas.filter(o => o.page_id).slice(0, a.aprofundar);
@@ -573,7 +576,9 @@ async function main() {
         log(`→ aprofundando "${o.page_name}" (${o.page_id}) (API)`);
         const r = await minerarApi('pagina', o.page_id, a.pais, pags, `page:${o.page_name}`, log);
         anuncios.push(...r.anuncios);
-        if (r.aviso) avisos.push(r.aviso); else paginasCompletas.add(o.page_id);
+        if (r.aviso) { avisos.push(r.aviso); log(`   ⚠️ ${r.aviso.slice(0, 160)}`); }
+        else if (r.completo) paginasCompletas.add(o.page_id);
+        else log(`   (há mais anúncios além de ${pags} páginas — contagem fica como mínimo "+"; use --paginas-api maior)`);
       }
     }
   } else {
@@ -637,9 +642,9 @@ function imprimirRanking(lista) {
   const linha = '─'.repeat(92);
   console.error(`\n${linha}\n ${pad('RANK', 5)}${pad('OFERTA', 30)}${pad('NO AR', 8)}${pad('TEMPERATURA', 14)}${pad('ESCALA', 16)}${pad('RODANDO', 9)}NOVOS 7d\n${linha}`);
   for (const o of lista) {
-    console.error(` ${pad(o.rank + 'º', 5)}${pad(o.page_name, 30)}${pad(fmtNoAr(o), 8)}${pad(ICONE_TEMP[o.temperatura], 14)}${pad(`${o.score} ${o.status}`, 16)}${pad(o.mais_antigo_dias + 'd', 9)}${o.novos_7d}`);
+    console.error(` ${pad(o.rank + 'º', 5)}${pad(o.page_name + (o.multi_pagina ? ' 🔁' : ''), 30)}${pad(fmtNoAr(o), 8)}${pad(ICONE_TEMP[o.temperatura], 14)}${pad(`${o.score} ${o.status}`, 16)}${pad(o.mais_antigo_dias + 'd', 9)}${o.novos_7d}`);
   }
-  console.error(`${linha}\n "+" = contagem parcial (use --aprofundar para o total real)\n`);
+  console.error(`${linha}\n "+" = contagem parcial (use --aprofundar para o total real) · 🔁 = mesma oferta em várias páginas\n`);
 }
 
 function dedupe(lista) {
