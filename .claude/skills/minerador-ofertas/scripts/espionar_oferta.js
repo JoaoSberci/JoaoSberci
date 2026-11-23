@@ -29,6 +29,7 @@
  *   --videos <n>         quantos vídeos vencedores baixar e fatiar em quadros (padrão 4; requer ffmpeg)
  *   --scrolls <n>        rolagens na página do anunciante (padrão 25)
  *   --sem-anuncios       não abre a Biblioteca (só analisa as URLs)
+ *   --fonte <navegador|api>  anúncios via navegador ou via API ScrapeCreators (padrão: api se SCRAPECREATORS_API_KEY existir)
  *   --headful            navegador visível · --storage <arquivo> sessão logada
  */
 'use strict';
@@ -57,6 +58,7 @@ function parseArgs(argv) {
       case '--videos': a.videos = parseInt(v(), 10); break;
       case '--scrolls': a.scrolls = parseInt(v(), 10); break;
       case '--sem-anuncios': a.semAnuncios = true; break;
+      case '--fonte': a.fonte = v(); break;
       case '--headful': a.headful = true; break;
       case '--storage': a.storage = v(); break;
       case '-h': case '--help': a.help = true; break;
@@ -165,7 +167,10 @@ async function main() {
   if (a.pageId && !a.semAnuncios) {
     log(`→ coletando todos os anúncios ativos da página ${a.pageId}`);
     const url = `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${pais}&media_type=all&view_all_page_id=${a.pageId}&search_type=page`;
-    const r = await ads.minerarUrl(ctxDesk, url, `page:${nome}`, a.scrolls, log);
+    const fonte = a.fonte || (process.env.SCRAPECREATORS_API_KEY ? 'api' : 'navegador');
+    const r = fonte === 'api'
+      ? await ads.minerarApi('pagina', a.pageId, pais, 5, `page:${nome}`, log)
+      : await ads.minerarUrl(ctxDesk, url, `page:${nome}`, a.scrolls, log);
     if (r.aviso) avisos.push(r.aviso);
     anuncios = ads.dedupe(r.anuncios);
     if (anuncios.length) {

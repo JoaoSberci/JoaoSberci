@@ -25,6 +25,10 @@
  *   --headful            abre o navegador visível (útil se pedir login/captcha)
  *   --storage <arquivo>  storageState do Playwright (sessão logada do Facebook, opcional)
  *   --from-json <arq>    não abre navegador; reprocessa anuncios-brutos.json
+ *   --fonte <navegador|api>  "api" usa a ScrapeCreators (api.scrapecreators.com) em vez do navegador —
+ *                        útil quando a Meta bloqueia o IP ("Rate limit exceeded"). Chave na variável
+ *                        SCRAPECREATORS_API_KEY. Padrão: api se a variável existir, senão navegador.
+ *   --paginas-api <n>    páginas de resultado por busca na API (padrão 3; cada uma consome créditos)
  *
  * Requer: Node 18+ e `npm i playwright` (+ `npx playwright install chromium`).
  */
@@ -110,6 +114,8 @@ function parseArgs(argv) {
       case '--headful': a.headful = true; break;
       case '--storage': a.storage = v(); break;
       case '--from-json': a.fromJson = v(); break;
+      case '--fonte': a.fonte = v(); break;
+      case '--paginas-api': a.paginasApi = parseInt(v(), 10); break;
       case '-h': case '--help': a.help = true; break;
       default: console.error(`Opção desconhecida: ${k}`); process.exit(2);
     }
@@ -436,6 +442,47 @@ function salvar(out, { anuncios, ofertas, multiPagina, termos, minAnuncios, pais
   return path.join(out, 'relatorio.md');
 }
 
+// ---------------------------------------------------------------- API (ScrapeCreators)
+
+const API_BASE = 'https://api.scrapecreators.com/v1/facebook/adLibrary';
+
+/**
+ * Busca anúncios pela API da ScrapeCreators. tipo = 'busca' (valor = termo) ou 'pagina' (valor = page id).
+ * A resposta traz os objetos crus da Biblioteca (ad_archive_id, snapshot...), então reaproveitamos o mesmo parser.
+ */
+async function minerarApi(tipo, valor, pais, maxPaginas, termo, log) {
+  const brutos = [];
+  let cursor = null, aviso = null;
+  const chave = process.env.SCRAPECREATORS_API_KEY || 'injetada-pelo-proxy';
+  for (let i = 0; i < maxPaginas; i++) {
+    const params = new URLSearchParams(tipo === 'pagina'
+      ? { pageId: valor, country: pais, status: 'ACTIVE' }
+      : { query: valor, country: pais, status: 'ACTIVE' });
+    if (cursor) params.set('cursor', cursor);
+    const url = `${API_BASE}/${tipo === 'pagina' ? 'company/ads' : 'search/ads'}?${params}`;
+    let r, txt;
+    try { r = await fetch(url, { headers: { 'x-api-key': chave, accept: 'application/json' } }); txt = await r.text(); }
+    catch (e) { aviso = `"${termo}": falha ao chamar a API (${e.cause ? e.cause.code || e.cause.message : e.message}).`; break; }
+    if (!r.ok) {
+      aviso = r.status === 401 || r.status === 403
+        ? `"${termo}": a API recusou a chave (HTTP ${r.status}). Confira SCRAPECREATORS_API_KEY.`
+        : r.status === 402 ? `"${termo}": créditos da API acabaram (HTTP 402).`
+        : `"${termo}": API respondeu HTTP ${r.status}: ${txt.slice(0, 200)}`;
+      break;
+    }
+    let j;
+    try { j = JSON.parse(txt); } catch { aviso = `"${termo}": resposta da API não é JSON.`; break; }
+    const antes = new Set(brutos.map(b => b.ad_archive_id)).size;
+    brutos.push(...coletarAnuncios(j));
+    const agora = new Set(brutos.map(b => b.ad_archive_id)).size;
+    log(`   página ${i + 1}/${maxPaginas} — ${agora} anúncios`);
+    cursor = j.cursor || j.next_cursor || j.nextCursor || (j.paging && j.paging.cursor) || null;
+    if (!cursor || agora === antes) break;
+  }
+  if (!brutos.length && !aviso) aviso = `"${termo}": a API não retornou anúncios ativos para esse termo/país.`;
+  return { anuncios: brutos.map(b => normalizar(b, termo)), aviso };
+}
+
 // ---------------------------------------------------------------- navegador
 
 async function minerarUrl(context, url, termo, maxScrolls, log) {
@@ -507,9 +554,28 @@ async function main() {
   let anuncios = [];
   const paginasCompletas = new Set(a.pageId ? [String(a.pageId)] : []);
 
+  const fonte = a.fonte || (process.env.SCRAPECREATORS_API_KEY ? 'api' : 'navegador');
   if (a.fromJson) {
     anuncios = JSON.parse(fs.readFileSync(a.fromJson, 'utf8'));
     if (anuncios.length && anuncios[0].ad_archive_id) anuncios = anuncios.map(x => normalizar(x));
+  } else if (fonte === 'api') {
+    const pags = a.paginasApi || 3;
+    const alvos = a.pageId ? [{ tipo: 'pagina', valor: a.pageId, termo: termos[0] }] : a.q.map(q => ({ tipo: 'busca', valor: q, termo: q }));
+    for (const alvo of alvos) {
+      log(`→ minerando "${alvo.termo}" (API)`);
+      const r = await minerarApi(alvo.tipo, alvo.valor, a.pais, pags, alvo.termo, log);
+      anuncios.push(...r.anuncios);
+      if (r.aviso) { avisos.push(r.aviso); log(`   ⚠️ ${r.aviso}`); }
+    }
+    if (a.aprofundar > 0 && !a.pageId) {
+      const prelim = agregar(dedupe(anuncios), a.pais).ofertas.filter(o => o.page_id).slice(0, a.aprofundar);
+      for (const o of prelim) {
+        log(`→ aprofundando "${o.page_name}" (${o.page_id}) (API)`);
+        const r = await minerarApi('pagina', o.page_id, a.pais, pags, `page:${o.page_name}`, log);
+        anuncios.push(...r.anuncios);
+        if (r.aviso) avisos.push(r.aviso); else paginasCompletas.add(o.page_id);
+      }
+    }
   } else {
     let chromium;
     try { ({ chromium } = require('playwright')); } catch {
@@ -587,7 +653,7 @@ function dedupe(lista) {
   return [...m.values()];
 }
 
-module.exports = { minerarUrl, slug, temperaturaDe, chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
+module.exports = { minerarApi, minerarUrl, slug, temperaturaDe, chaveDestino, coletarAnuncios, parseJsonFlexivel, jsonsDoHtml, normalizar, agregar, dominio, detectarCheckout, extrairPrecos, dedupe, salvar };
 
 if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });

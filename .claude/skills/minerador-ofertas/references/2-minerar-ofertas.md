@@ -39,6 +39,16 @@ NODE_PATH=minerador/node_modules node "$SKILL/scripts/minerar_ads.js" \
 - Saída: `minerador/mineracoes/<data>-<termo>/` com `relatorio.md`, `ofertas.csv`,
   `ofertas.json` e `anuncios-brutos.json`. O stdout traz o top 10 em JSON.
 
+### Se a Meta bloquear ("Rate limit exceeded")
+Comum em servidores na nuvem. Use a fonte via API (ScrapeCreators, api.scrapecreators.com),
+que devolve os mesmos dados da Biblioteca:
+```bash
+SCRAPECREATORS_API_KEY=<chave> node "$SKILL/scripts/minerar_ads.js" --fonte api --q "..." --paginas-api 3
+```
+Cada página de resultado consome créditos da conta do usuário; numa sessão na nuvem com a
+chave salva como segredo do ambiente (cabeçalho `x-api-key`), rode com `NODE_USE_ENV_PROXY=1`
+e sem a variável — o proxy injeta a chave. `espionar_oferta.js` aceita o mesmo `--fonte api`.
+
 ### Se o script não puder rodar
 Use a ferramenta de navegador disponível (Claude in Chrome / Playwright MCP / computer use)
 e abra manualmente:

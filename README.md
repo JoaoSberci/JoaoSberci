@@ -62,6 +62,9 @@ cp -r .claude/skills/minerador-ofertas ~/.claude/skills/
 - Python 3 (só para a calculadora de funil)
 - ffmpeg (opcional, para ver os vídeos vencedores quadro a quadro) e whisper (opcional, transcrição)
 
+> **Sem navegador / IP bloqueado:** `--fonte api` usa a API da ScrapeCreators
+> (chave em `SCRAPECREATORS_API_KEY`), útil quando a Meta responde "Rate limit exceeded".
+>
 > A mineração abre `facebook.com/ads/library` num navegador. Rode no seu computador:
 > ambientes em nuvem com rede restrita normalmente bloqueiam o Facebook. Se a Meta
 > pedir login/captcha, use `--headful` para logar uma vez.
