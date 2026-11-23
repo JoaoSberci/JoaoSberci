@@ -39,6 +39,21 @@ node .claude/skills/minerador-ofertas/scripts/espionar_oferta.js --rank 1
 node .claude/skills/minerador-ofertas/scripts/espionar_oferta.js --page-id 123456789 --pais US
 ```
 
+## Coach EUA (`/coach-eua`)
+
+Skill de coach pessoal para vender infoproduto low ticket nos EUA: decide "vale a pena ou
+não", revisa criativos/páginas/copy, lê números do Meta Ads e conduz um plano semanal.
+Ela lê `coach/perfil.md` (perfil, orçamento, metas, regras de gasto) e `coach/diario.md`
+(histórico de decisões) no início de cada sessão e atualiza o diário no fim — assim o
+acompanhamento continua entre sessões.
+
+```
+/coach-eua                 → check-in da semana
+/coach-eua vale a pena? <ideia>
+/coach-eua revisar <link ou print>
+/coach-eua números <gasto, CTR, CPC, vendas...>
+```
+
 ## Instalação
 
 **No projeto** (já está pronto neste repositório):
