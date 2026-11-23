@@ -25,6 +25,8 @@
  *   comparacao  sem × com / antigo × novo (titulo, esquerda{titulo,itens[]}, direita{titulo,itens[]})
  *   imagem      foto de fundo + texto sobreposto (imagem, pre, titulo, subtitulo, posicao: "topo"|"base")
  *   depoimento  citação de cliente REAL (texto, autor, detalhe, estrelas)
+ *   evidencia   documento datilografado com rasuras (pre = carimbo, titulo, linhas[] com [[trecho]] = tarja preta,
+ *               nota = anotação à mão em vermelho, cta). Ótimo para curiosidade/mistério.
  *
  * Formatos: "4:5" (1080x1350, feed), "9:16" (1080x1920, stories/reels — respeita zona segura), "1:1" (1080x1080).
  * Destaque: use **palavra** no texto para pintar com a cor de destaque. Quebra de linha: \n.
@@ -58,6 +60,8 @@ function css(m, formato) {
   body { font-family: "${m.fonte || 'Inter'}", "Helvetica Neue", Arial, sans-serif; color: #111827; -webkit-font-smoothing: antialiased; }
   .c { width: ${w}px; height: ${h}px; position: relative; display: flex; flex-direction: column; padding: ${padTop}px 80px ${padBot}px; }
   mark { background: none; color: var(--d); }
+  /* em fundos claros o destaque usa a cor primária (contraste) */
+  .lista mark, .oferta mark, .post mark, .comparacao mark, .notes mark, .depoimento mark, .evidencia .doc mark { color: var(--p); }
   :root { --p: ${m.cor || '#1f6feb'}; --d: ${m.cor2 || '#f59e0b'}; --f: ${m.fundo || '#fff7ed'}; }
   .pre { font-size: 38px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--d); margin-bottom: 28px; }
   .cta { align-self: flex-start; background: var(--d); color: #111; font-size: 40px; font-weight: 900; padding: 26px 46px; border-radius: 999px; }
@@ -119,11 +123,23 @@ function css(m, formato) {
 
   /* imagem */
   .imagem { background: #111 center/cover no-repeat; color: #fff; }
-  .imagem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dir, 180deg), rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 55%, rgba(0,0,0,0) 100%); }
+  .imagem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dir, 180deg), rgba(0,0,0,.88) 0%, rgba(0,0,0,.6) 32%, rgba(0,0,0,.12) 62%, rgba(0,0,0,0) 100%); }
   .imagem .txt { position: relative; z-index: 1; }
   .imagem.base { justify-content: flex-end; --dir: 0deg; }
   .imagem h1 { font-size: 96px; line-height: 1.03; font-weight: 900; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
   .imagem p { font-size: 46px; margin-top: 24px; }
+
+  /* evidencia (documento com rasuras) */
+  .evidencia { background: #2a1a10; justify-content: center; }
+  .evidencia .doc { position: relative; background: #f4ecdc; padding: 64px 60px 58px; transform: rotate(-1.2deg);
+    box-shadow: 0 30px 60px rgba(0,0,0,.55); background-image: repeating-linear-gradient(#f4ecdc 0 61px, #d9cfbd 61px 62px); }
+  .evidencia .carimbo { position: absolute; right: 40px; top: -34px; border: 7px solid #a31616; color: #a31616; font-family: "DejaVu Sans", sans-serif;
+    font-weight: 900; font-size: 40px; letter-spacing: .12em; padding: 6px 22px; transform: rotate(6deg); background: rgba(244,236,220,.85); text-transform: uppercase; }
+  .evidencia h1 { font-family: "Courier 10 Pitch", "Liberation Mono", monospace; font-size: 58px; line-height: 1.12; margin-bottom: 30px; color: #1d150e; }
+  .evidencia .ln { font-family: "Courier 10 Pitch", "Liberation Mono", monospace; font-size: 40px; line-height: 61px; color: #241a10; }
+  .evidencia .tarja { background: #111; color: transparent; border-radius: 3px; padding: 0 6px; }
+  .evidencia .nota { font-family: "DejaVu Serif", serif; font-style: italic; color: #b31b1b; font-size: 46px; margin-top: 26px; transform: rotate(-2deg); }
+  .evidencia .cta { margin-top: 44px; align-self: center; }
 
   /* depoimento */
   .depoimento { background: var(--f); justify-content: center; }
@@ -162,6 +178,12 @@ function corpo(c, m, base) {
     }
     case 'imagem':
       return `<div class="c imagem ${c.posicao === 'base' ? 'base' : ''}" style="background-image:url('${urlImg(c.imagem, base)}')"><div class="txt">${pre}<h1>${rico(c.titulo)}</h1>${c.subtitulo ? `<p>${rico(c.subtitulo)}</p>` : ''}</div></div>`;
+    case 'evidencia': {
+      const linha = l => rico(l).replace(/\[\[(.+?)\]\]/g, (_, t) => `<span class="tarja">${t}</span>`);
+      return `<div class="c evidencia"><div class="doc">${c.pre ? `<div class="carimbo">${esc(c.pre)}</div>` : ''}
+        <h1>${rico(c.titulo)}</h1>${(c.linhas || []).map(l => `<div class="ln">${linha(l)}</div>`).join('')}
+        ${c.nota ? `<div class="nota">${rico(c.nota)}</div>` : ''}</div>${cta}</div>`;
+    }
     case 'depoimento':
       return `<div class="c depoimento"><div class="estrelas">${'★'.repeat(c.estrelas || 5)}</div><blockquote>“${rico(c.texto)}”</blockquote>
         <div class="autor">${esc(c.autor)}</div><div class="det">${esc(c.detalhe || '')}</div>${marca}</div>`;
