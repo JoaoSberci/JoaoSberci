@@ -45,7 +45,7 @@ async function analisar(context, url, out, log) {
       titulo: document.title,
       descricao: (document.querySelector('meta[name="description"]') || {}).content || null,
       h1: heads('h1'), h2: heads('h2'), h3: heads('h3'),
-      precos: [...new Set(txt.match(/(?:R\$|US\$|\$)\s?\d{1,5}(?:[.,]\d{3})*(?:[.,]\d{2})?/g) || [])],
+      precos: [...new Set(txt.match(/(?:R\$|US\$|\$)\s?\d{1,5}(?:[.,]\d{3})*(?:[.,]\d{2})?(?!\d)/g) || [])],
       parcelamento: [...new Set(txt.match(/\d{1,2}\s?x\s?(?:de\s)?(?:R\$|\$)\s?\d+[.,]?\d*|\d\s(?:easy\s)?payments? of \$\s?\d+[.,]?\d*/gi) || [])],
       checkouts: [...new Set(links.filter(l => CHK.test(l.href)).map(l => l.href))].slice(0, 10),
       botoes: [...new Set(links.filter(l => l.texto && l.texto.length < 60).map(l => l.texto))].slice(0, 20),

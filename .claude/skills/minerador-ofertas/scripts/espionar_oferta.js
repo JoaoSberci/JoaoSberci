@@ -29,6 +29,7 @@
  *   --videos <n>         quantos vídeos vencedores baixar e fatiar em quadros (padrão 4; requer ffmpeg)
  *   --scrolls <n>        rolagens na página do anunciante (padrão 25)
  *   --sem-anuncios       não abre a Biblioteca (só analisa as URLs)
+ *   --anuncios <arquivo> reaproveita um anuncios.json já coletado (não gasta créditos nem abre a Biblioteca)
  *   --fonte <navegador|api>  anúncios via navegador ou via API ScrapeCreators (padrão: api se SCRAPECREATORS_API_KEY existir)
  *   --headful            navegador visível · --storage <arquivo> sessão logada
  */
@@ -59,6 +60,7 @@ function parseArgs(argv) {
       case '--scrolls': a.scrolls = parseInt(v(), 10); break;
       case '--sem-anuncios': a.semAnuncios = true; break;
       case '--fonte': a.fonte = v(); break;
+      case '--anuncios': a.anunciosArq = v(); break;
       case '--headful': a.headful = true; break;
       case '--storage': a.storage = v(); break;
       case '-h': case '--help': a.help = true; break;
@@ -90,18 +92,27 @@ function limparLink(url) {
 
 const IGNORAR_DESTINO = /(^|\.)(facebook\.com|instagram\.com|fb\.me|m\.me|wa\.me|whatsapp\.com|messenger\.com)$/i;
 
+// páginas que não fazem parte do funil de compra
+const FORA_DO_FUNIL = /\/(pages\/)?(contact|contato|faq|about|sobre|account|login|policies|privacy|privacidade|terms|termos|refund|reembolso|blogs?|track|shipping)/i;
+// páginas que avançam o funil (produto, carrinho, checkout, formulário de pedido)
+const AVANCA_FUNIL = /\/(products?|produto|cart|carrinho|checkout|order-form|buy|comprar|offer|oferta)/i;
+
 function escolherProximo(r, visitados) {
-  const cand = [...(r.checkouts || []), ...((r.ctas || []).map(c => c.href).filter(Boolean))];
-  for (const h of cand) {
-    const limpo = limparLink(h);
-    if (!limpo || visitados.has(limpo) || /^(mailto|tel|javascript):/i.test(limpo) || limpo.includes('#')) continue;
-    try { if (IGNORAR_DESTINO.test(new URL(limpo).hostname)) continue; } catch { continue; }
-    return limpo;
-  }
-  return null;
+  const cand = [...(r.checkouts || []), ...((r.ctas || []).map(c => c.href).filter(Boolean))]
+    .map(limparLink)
+    .filter(l => l && !visitados.has(l) && !/^(mailto|tel|javascript):/i.test(l) && !l.includes('#'))
+    .filter(l => { try { const u = new URL(l); return !IGNORAR_DESTINO.test(u.hostname) && !FORA_DO_FUNIL.test(u.pathname); } catch { return false; } });
+  const prioridade = l => (lp.CHECKOUT_RE.test(l) ? 2 : 0) + (AVANCA_FUNIL.test(new URL(l).pathname) ? 1 : 0);
+  cand.sort((a, b) => prioridade(b) - prioridade(a));
+  return cand[0] || null;
 }
 
 async function baixar(context, url, destino) {
+  // 1º fetch nativo (respeita proxy com NODE_USE_ENV_PROXY=1); 2º cliente HTTP do Playwright
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (r.ok) { fs.writeFileSync(destino, Buffer.from(await r.arrayBuffer())); return true; }
+  } catch { /* tenta o próximo */ }
   try {
     const r = await context.request.get(url, { timeout: 20000 });
     if (!r.ok()) return false;
@@ -164,7 +175,12 @@ async function main() {
 
   // ---- 2. anúncios da página
   let anuncios = [], metricas = oferta, topCriativos = [];
-  if (a.pageId && !a.semAnuncios) {
+  if (a.anunciosArq) {
+    anuncios = ads.dedupe(JSON.parse(fs.readFileSync(a.anunciosArq, 'utf8')));
+    const ag = ads.agregar(anuncios, pais, { paginasCompletas: new Set(a.pageId ? [a.pageId] : []) });
+    metricas = (a.pageId && ag.ofertas.find(o => o.page_id === a.pageId)) || ag.ofertas[0];
+    if (path.resolve(a.anunciosArq) !== path.resolve(path.join(out, 'anuncios.json'))) fs.writeFileSync(path.join(out, 'anuncios.json'), JSON.stringify(anuncios, null, 2));
+  } else if (a.pageId && !a.semAnuncios) {
     log(`→ coletando todos os anúncios ativos da página ${a.pageId}`);
     const url = `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${pais}&media_type=all&view_all_page_id=${a.pageId}&search_type=page`;
     const fonte = a.fonte || (process.env.SCRAPECREATORS_API_KEY ? 'api' : 'navegador');
