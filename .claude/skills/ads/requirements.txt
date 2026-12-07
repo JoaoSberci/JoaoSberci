@@ -1,0 +1,18 @@
+# Paid Ads (Claude Ads) - Python Runtime Dependencies
+# Bounded version pinning with security-conscious minimums
+# Last updated: November 27, 2026
+
+# Core dependencies (landing page analysis, brand screenshots)
+requests>=2.32.4,<3.0.0           # HTTP client for landing and image helpers
+playwright>=1.56.0,<2.0.0         # Browser automation for opt-in landing/brand screenshots
+urllib3>=2.8.0,<3.0.0             # Proxy and chunked-stream security fixes
+cryptography>=50.0.0,<51.0.0      # Ed25519 verification; resolves PYSEC-2026-3552/3553/3554
+
+# Image validation and processing
+Pillow>=13.0.0,<14.0.0            # Resolves 12.x security advisories
+
+# Canonical PDF report generation (claude_ads_core.reporting)
+weasyprint>=70.0,<71.0            # HTML/CSS to PDF with fail-closed url_fetcher
+
+# Image generation has no preferred/default provider or model. Operators must
+# explicitly configure an eligible provider capability outside this base lock.
